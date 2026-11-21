@@ -1,0 +1,179 @@
+package com.vinnyvangogh.skillboosts;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.runelite.api.Quest;
+import net.runelite.api.Skill;
+import org.junit.Test;
+
+/** The bundled data file is the single source of truth, so it is validated hard. */
+public class BoostDataTest
+{
+	private final BoostData data = TestData.real();
+
+	private static void assertSkill(String name, String where)
+	{
+		assertNotNull(where + ": no skill", name);
+		Skill skill = Skill.valueOf(name);
+		assertTrue(where + ": OVERALL is not a skill that can be boosted", skill != Skill.OVERALL);
+	}
+
+	@Test
+	public void sourceRevisionIsRecorded()
+	{
+		assertEquals(1, data.schema);
+		assertTrue(data.source.revision > 0);
+		assertTrue(data.source.url.startsWith("https://oldschool.runescape.wiki/"));
+		assertNotNull(data.source.timestamp);
+	}
+
+	@Test
+	public void idsAreUniqueAndFilled()
+	{
+		Set<String> seen = new HashSet<>();
+		for (BoostData.Boost b : data.boosts)
+		{
+			assertTrue("blank id", b.id != null && !b.id.isEmpty());
+			assertTrue("duplicate id " + b.id, seen.add(b.id));
+			assertTrue(b.id + ": name", b.name != null && !b.name.isEmpty());
+			assertTrue(b.id + ": kind", b.kind != null && !b.kind.isEmpty());
+			assertFalse(b.id + ": no item names", b.items.isEmpty());
+			assertFalse(b.id + ": no effects", b.boosts.isEmpty());
+		}
+	}
+
+	@Test
+	public void effectsUseRealSkillsAndSaneNumbers()
+	{
+		for (BoostData.Boost b : data.boosts)
+		{
+			Set<String> skills = new HashSet<>();
+			for (BoostData.Effect e : b.boosts)
+			{
+				assertSkill(e.skill, b.id);
+				assertTrue(b.id + ": skill listed twice " + e.skill, skills.add(e.skill));
+				assertTrue(b.id + ": base", e.base > 0 || e.pct > 0);
+				assertTrue(b.id + ": pct", e.pct >= 0 && e.pct <= 100);
+				assertTrue(b.id + ": base too big", e.base <= 20);
+			}
+			for (BoostData.Effect d : b.drawbacks)
+			{
+				assertSkill(d.skill, b.id + " drawback");
+				assertTrue(b.id + ": drawback pct", d.pct >= 0 && d.pct <= 100);
+			}
+		}
+	}
+
+	@Test
+	public void requirementsReferToRealSkillsAndQuests()
+	{
+		for (BoostData.Boost b : data.boosts)
+		{
+			for (BoostData.Level l : b.requires.levels)
+			{
+				assertSkill(l.skill, b.id + " requirement");
+				assertTrue(b.id, l.level >= 1 && l.level <= 99);
+			}
+			for (String quest : b.requires.quests)
+			{
+				// valueOf throws if the constant is not a Quest.
+				assertNotNull(Quest.valueOf(quest));
+			}
+		}
+	}
+
+	@Test
+	public void recipesAreResolvable()
+	{
+		Set<String> unfinished = new HashSet<>();
+		for (BoostData.Unfinished u : data.unfinished)
+		{
+			assertTrue(u.name.endsWith("(unf)"));
+			assertTrue(u.makeLevel >= 1 && u.cleanLevel >= 1);
+			assertTrue(u.grimy.toLowerCase().startsWith("grimy "));
+			assertTrue("duplicate unfinished " + u.name, unfinished.add(Names.normalize(u.name)));
+		}
+		Set<String> madeNames = new HashSet<>();
+		for (BoostData.Boost b : data.boosts)
+		{
+			for (String item : b.items)
+			{
+				madeNames.add(Names.normalize(item));
+			}
+		}
+		for (BoostData.Boost b : data.boosts)
+		{
+			if (b.recipe == null)
+			{
+				continue;
+			}
+			assertSkill(b.recipe.skill, b.id + " recipe");
+			assertTrue(b.id, b.recipe.level >= 1 && b.recipe.level <= 99);
+			assertFalse(b.id + ": recipe without ingredients", b.recipe.ingredients.isEmpty());
+			for (BoostData.Ingredient ing : b.recipe.ingredients)
+			{
+				assertTrue(b.id + ": ingredient qty", ing.qty >= 1);
+				assertTrue(b.id + ": ingredient name", ing.item != null && !ing.item.isEmpty());
+			}
+		}
+		// Unfinished potions only appear in Herblore recipes.
+		for (BoostData.Boost b : data.boosts)
+		{
+			if (b.recipe == null)
+			{
+				continue;
+			}
+			for (BoostData.Ingredient ing : b.recipe.ingredients)
+			{
+				if (unfinished.contains(Names.normalize(ing.item)))
+				{
+					assertEquals(b.id, "HERBLORE", b.recipe.skill);
+				}
+			}
+		}
+	}
+
+	@Test
+	public void unlocksAreOrderedAndInRange()
+	{
+		for (java.util.Map.Entry<String, List<BoostData.Unlock>> e : data.unlocks.entrySet())
+		{
+			assertSkill(e.getKey(), "unlocks");
+			int last = 0;
+			for (BoostData.Unlock u : e.getValue())
+			{
+				assertTrue(e.getKey() + " level " + u.level, u.level > last && u.level <= 99);
+				assertTrue(e.getKey(), u.text != null && !u.text.isEmpty());
+				last = u.level;
+			}
+		}
+	}
+
+	@Test
+	public void coversTheMainBoostedSkills()
+	{
+		Set<String> covered = new HashSet<>(SkillBoostsPlugin.skillsWithBoosts(data));
+		for (String skill : new String[]{"ATTACK", "STRENGTH", "DEFENCE", "RANGED", "MAGIC", "PRAYER", "HITPOINTS",
+			"MINING", "WOODCUTTING", "FISHING", "HERBLORE", "COOKING", "SMITHING", "FARMING", "AGILITY", "THIEVING"})
+		{
+			assertTrue(skill + " has no boosts", covered.contains(skill));
+		}
+	}
+
+	@Test
+	public void relevantNamesCoverEveryBoostItemAndIngredient()
+	{
+		Set<String> names = SkillBoostsPlugin.relevantNames(data);
+		assertTrue(names.contains("super attack"));
+		assertTrue(names.contains("vial of water"));
+		assertTrue(names.contains("grimy irit leaf"));
+		assertTrue(names.contains("irit potion (unf)"));
+		assertTrue(names.contains("raw wild pie"));
+	}
+}

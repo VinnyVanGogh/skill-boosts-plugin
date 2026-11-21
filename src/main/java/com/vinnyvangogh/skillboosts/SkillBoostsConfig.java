@@ -3,7 +3,6 @@ package com.vinnyvangogh.skillboosts;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
-import net.runelite.client.config.ConfigSection;
 
 /**
  * Settings for Skill Boosts.
@@ -19,23 +18,25 @@ public interface SkillBoostsConfig extends Config
 	/** Frozen. See the class javadoc. */
 	String GROUP = "skill-boosts";
 
-	@ConfigSection(
-		name = "Display",
-		description = "What is shown and where",
+	@ConfigItem(
+		keyName = "showMinigameBoosts",
+		name = "Minigame-only boosts",
+		description = "Also list boosts that only work in a minigame or raid (Nightmare Zone, Chambers of Xeric, Tombs of Amascut, Soul Wars)",
 		position = 0
 	)
-	String displaySection = "display";
+	default boolean showMinigameBoosts()
+	{
+		return false;
+	}
 
 	@ConfigItem(
-		keyName = "enabled",
-		name = "Enabled",
-		description = "Turns the readout on and off without disabling the plugin",
-		section = displaySection,
-		position = 0
+		keyName = "shareWithPlugins",
+		name = "Share with other plugins",
+		description = "Answer other plugins' requests and broadcast what you have, can make or can get when your bank or inventory changes (PluginMessage namespace 'skill-boosts')",
+		position = 1
 	)
-	default boolean enabled()
+	default boolean shareWithPlugins()
 	{
 		return true;
 	}
-
 }
