@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 
 /** Reads the bundled data file with the injected Gson. No network. */
 final class BoostDataLoader
@@ -24,7 +23,7 @@ final class BoostDataLoader
 			{
 				throw new IOException("missing resource " + RESOURCE);
 			}
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
+			try (Reader reader = new InputStreamReader(in, "UTF-8"))
 			{
 				BoostData data = gson.fromJson(reader, BoostData.class);
 				if (data == null)
