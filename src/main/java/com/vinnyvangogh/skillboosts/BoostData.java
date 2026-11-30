@@ -17,6 +17,7 @@ final class BoostData
 	List<Unfinished> unfinished = new ArrayList<>();
 	List<Boost> boosts = new ArrayList<>();
 	Map<String, List<Unlock>> unlocks = new HashMap<>();
+	Map<String, List<Obtain>> obtain = new HashMap<>();
 
 	static final class Source
 	{
@@ -76,6 +77,18 @@ final class BoostData
 		String text;
 	}
 
+	/** One way to get an item without making it. */
+	static final class Obtain
+	{
+		/** drop, shop, spawn, random_event or other. */
+		String type;
+		String where;
+		/** OSRS Wiki item page the entry comes from. */
+		String url;
+		/** False when the entry was not read from the cited page. */
+		boolean verified;
+	}
+
 	static final class Boost
 	{
 		String id;
@@ -90,5 +103,12 @@ final class BoostData
 		String where;
 		String note;
 		Recipe recipe;
+	}
+
+	/** Sources that give a boost item without crafting it, by boost id. A boost with no entry has none listed. */
+	List<Obtain> obtainFor(String boostId)
+	{
+		List<Obtain> list = obtain.get(boostId);
+		return list == null ? new ArrayList<>() : list;
 	}
 }

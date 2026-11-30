@@ -140,6 +140,30 @@ public class BoostDataTest
 	}
 
 	@Test
+	public void everyObtainableEntryHasATypedCitedSource()
+	{
+		Set<String> types = Set.of("drop", "shop", "spawn", "random_event", "other");
+		Set<String> ids = new HashSet<>();
+		for (BoostData.Boost b : data.boosts)
+		{
+			ids.add(b.id);
+		}
+		for (java.util.Map.Entry<String, List<BoostData.Obtain>> e : data.obtain.entrySet())
+		{
+			assertTrue("obtain entry for unknown boost " + e.getKey(), ids.contains(e.getKey()));
+			assertFalse(e.getKey() + ": empty source list", e.getValue().isEmpty());
+			for (BoostData.Obtain o : e.getValue())
+			{
+				assertTrue(e.getKey() + ": obtain type " + o.type, o.type != null && types.contains(o.type));
+				assertTrue(e.getKey() + ": obtain where", o.where != null && !o.where.trim().isEmpty());
+				assertTrue(e.getKey() + ": obtain url", o.url != null && o.url.startsWith("https://oldschool.runescape.wiki/w/"));
+			}
+		}
+		assertFalse("beer must be obtainable", data.obtainFor("beer").isEmpty());
+		assertFalse("strength potion must be obtainable", data.obtainFor("strength-potion").isEmpty());
+	}
+
+	@Test
 	public void unlocksAreOrderedAndInRange()
 	{
 		for (java.util.Map.Entry<String, List<BoostData.Unlock>> e : data.unlocks.entrySet())

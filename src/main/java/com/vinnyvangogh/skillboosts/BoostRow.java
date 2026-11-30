@@ -23,10 +23,17 @@ final class BoostRow
 	final List<String> drawbacks;
 	/** Unlocks reached between the current level and the boosted one. */
 	final List<String> unlocks;
+	/** Shop, drop, spawn or event sources; empty when held, locked, or none are listed. */
+	final List<BoostData.Obtain> sources;
+	/** Not held, requirements met, and the data lists at least one source. */
+	final boolean obtainable;
 
 	BoostRow(BoostData.Boost boost, String skill, Status status, int levelNow, int amount, int held, int makeable,
-		List<String> unmet, List<String> missingIngredients, List<String> drawbacks, List<String> unlocks)
+		List<String> unmet, List<String> missingIngredients, List<String> drawbacks, List<String> unlocks,
+		List<BoostData.Obtain> sources)
 	{
+		this.sources = sources;
+		this.obtainable = !sources.isEmpty();
 		this.boost = boost;
 		this.skill = skill;
 		this.status = status;

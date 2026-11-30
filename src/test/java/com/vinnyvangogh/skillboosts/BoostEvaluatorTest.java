@@ -26,6 +26,36 @@ public class BoostEvaluatorTest
 	}
 
 	@Test
+	public void anItemCanBeBothMakeableAndObtainable()
+	{
+		PlayerState p = TestData.player(60, Set.of());
+		List<BoostRow> rows = evaluator.evaluate(p,
+			TestData.held("Tarromin potion (unf)", 1, "Limpwurt root", 1), false);
+		BoostRow str = row(rows, "strength-potion", "STRENGTH");
+		assertEquals(Status.CAN_MAKE, str.status);
+		assertTrue(StatusFilter.CAN_MAKE.accepts(str));
+		assertTrue(StatusFilter.CAN_OBTAIN.accepts(str));
+	}
+
+	@Test
+	public void beerIsObtainableForAnAccountThatCannotMakeIt()
+	{
+		BoostRow beer = row(evaluator.evaluate(TestData.player(1, Set.of()), TestData.held(), false), "beer", "STRENGTH");
+		assertEquals(Status.CAN_GET, beer.status);
+		assertTrue(beer.obtainable);
+		assertTrue(StatusFilter.CAN_OBTAIN.accepts(beer));
+		assertFalse(StatusFilter.CAN_MAKE.accepts(beer));
+	}
+
+	@Test
+	public void heldItemIsNotListedAsObtainable()
+	{
+		BoostRow beer = row(evaluator.evaluate(TestData.player(1, Set.of()), TestData.held("Beer", 1), false), "beer", "STRENGTH");
+		assertEquals(Status.HAVE, beer.status);
+		assertFalse(beer.obtainable);
+	}
+
+	@Test
 	public void heldPotionCountsDosesAndShowsTheResultingLevel()
 	{
 		PlayerState p = TestData.player(60, Set.of(), "ATTACK", 70);

@@ -6,12 +6,14 @@ Every temporary skill boost: what you have, can get or make, and what it gets yo
 
 Adds a sidebar panel that lists the temporary stat boosts in the game, one card per boost per skill:
 
-- **Have it**: the item is in your bank, inventory or worn. Potions show doses held. The bank is read when you open it and remembered per account, so it still counts after you close it.
+- **Have**: the item is in your bank, inventory or worn. Potions show doses held. The bank is read when you open it and remembered per account, so it still counts after you close it.
 - **Can make**: you hold every ingredient and meet the level. Potions accept an unfinished potion or a herb (clean, or grimy if you can clean it) plus a vial of water; pies need the raw pie.
 - **Can get / Locked**: you do not hold it. It shows what is missing, or the level or quest requirement you have not met (for example Attack 60 to use a dragon pickaxe special).
 - **What it gets you**: the boost applied to your level, such as `+5 Mining → 81`, any drawbacks at your level, and the notable unlocks between your level and the boosted one.
 
-Filter by skill, by Have it / Can make / Missing, or search by boost, item or skill name. The panel fits the 225px sidebar and uses real item icons.
+- **Can obtain**: you can get it without making it: a shop, a monster drop, a ground spawn or a random event, listed on the card. It is separate from Can make, so an item you could do either way shows under both filters. Items you already hold, or are locked out of, are not listed.
+
+Filter by skill, by All / Have / Can make / Can obtain / Missing, or search by boost, item or skill name. The panel fits the 225px sidebar and uses real item icons.
 
 ![Skill Boosts panel](docs/images/panel.png)
 
@@ -50,6 +52,7 @@ All boost data is a bundled, versioned file, `src/main/resources/com/vinnyvangog
 
 - Formulas, drawbacks and minigame tags come from the [wiki's Temporary skill boost page](https://oldschool.runescape.wiki/w/Temporary_skill_boost), revision 15374904. Random effects (spicy stew, kebabs), invisible boosts and boosts with no published formula are not listed.
 - Recipes, unfinished-potion levels, equip requirements and the unlock lists are hand-curated, not taken from that revision, and only go one step back: a potion from its unfinished potion or herb plus vial, a pie from its raw pie. Divine potions, brews beyond the ones listed, and cocktails have no recipe.
+- Can obtain sources (shops, drops, spawns, random events) come from each item's wiki page, read on 2026-11-30 through a page summariser, and list at most a few sources per item. Entries marked `"verified": false` in the data (Bandit's brew, Dwarven stout (m), Saturated heart, 3rd age felling axe) could not be confirmed from the page body and are unverified. Divine potions, Bastion, Battlemage, Armadyl and Forgotten brews, Botanical, Mushroom and Dragonfruit pies, Mature wizard's mind bomb, Chef's delight (m), Infernal and Crystal harpoons have no listed source, so they never show under Can obtain. Drop rates are not checked: a source may be very rare.
 - Items are matched by name, with the dose ignored. Item names were not checked against the game cache. A wrong name shows as a boost you never "have".
 - Amounts use your real level, not your boosted one.
 - Mixes count as the potion they mix. Barbarian Training for mixes is not checked.

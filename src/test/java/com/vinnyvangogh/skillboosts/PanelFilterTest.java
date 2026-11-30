@@ -53,8 +53,46 @@ public class PanelFilterTest
 	public void statusTextNamesTheState()
 	{
 		BoostRow have = rows.stream().filter(r -> r.boost.id.equals("super-attack")).findFirst().get();
-		assertEquals("Have it: 4 doses", SkillBoostsPanel.statusText(have));
-		assertFalse(StatusFilter.HAVE.accepts(Status.CAN_GET));
-		assertTrue(StatusFilter.MISSING.accepts(Status.LOCKED));
+		assertEquals("Have: 4 doses", SkillBoostsPanel.statusText(have));
+		assertTrue(StatusFilter.HAVE.accepts(have));
+		assertFalse(StatusFilter.HAVE.accepts(row("beer")));
+		assertFalse(StatusFilter.MISSING.accepts(have));
+	}
+
+	private BoostRow row(String id)
+	{
+		return rows.stream().filter(r -> r.boost.id.equals(id)).findFirst().get();
+	}
+
+	@Test
+	public void dropdownShowsProperCaseLabelsNotEnumNames()
+	{
+		javax.swing.JComboBox<StatusFilter> box = new javax.swing.JComboBox<>(StatusFilter.values());
+		java.util.List<String> shown = new java.util.ArrayList<>();
+		for (int i = 0; i < box.getItemCount(); i++)
+		{
+			// What the default renderer paints is String.valueOf(item).
+			shown.add(String.valueOf(box.getItemAt(i)));
+		}
+		assertEquals(java.util.Arrays.asList("All", "Have", "Can make", "Can obtain", "Missing"), shown);
+	}
+
+	@Test
+	public void canObtainShowsBeerForAnAccountThatCannotBrew()
+	{
+		// Brewing 1, no ingredients: cannot make anything, but a beer can be bought.
+		BoostRow beer = row("beer");
+		assertTrue(beer.obtainable);
+		assertTrue(StatusFilter.CAN_OBTAIN.accepts(beer));
+		assertFalse(StatusFilter.CAN_MAKE.accepts(beer));
+		assertTrue(StatusFilter.MISSING.accepts(beer));
+		assertTrue(SkillBoostsPanel.obtainText(beer.sources).startsWith("Can obtain: "));
+	}
+
+	@Test
+	public void canObtainSkipsHeldItems()
+	{
+		BoostRow have = row("super-attack");
+		assertFalse(StatusFilter.CAN_OBTAIN.accepts(have));
 	}
 }
