@@ -164,6 +164,25 @@ public class BoostDataTest
 	}
 
 	@Test
+	public void noObtainSourceIsAStashUnitOrEmoteClue()
+	{
+		// A STASH unit holds items you bring to an emote clue; it is not a reward table.
+		for (java.util.Map.Entry<String, List<BoostData.Obtain>> e : data.obtain.entrySet())
+		{
+			for (BoostData.Obtain o : e.getValue())
+			{
+				String where = o.where.toLowerCase();
+				assertFalse(e.getKey() + ": cites a STASH unit: " + o.where, where.contains("stash"));
+				assertFalse(e.getKey() + ": cites an emote clue: " + o.where, where.contains("emote clue"));
+			}
+		}
+		for (String id : new String[]{"infernal-pickaxe", "crystal-pickaxe", "infernal-axe", "crystal-axe", "crystal-felling-axe"})
+		{
+			assertTrue(id + " is only made, never obtained", data.obtainFor(id).isEmpty());
+		}
+	}
+
+	@Test
 	public void unlocksAreOrderedAndInRange()
 	{
 		for (java.util.Map.Entry<String, List<BoostData.Unlock>> e : data.unlocks.entrySet())

@@ -285,14 +285,8 @@
       {"type": "drop", "where": "Callisto", "url": "https://oldschool.runescape.wiki/w/Dragon_pickaxe", "verified": true},
       {"type": "drop", "where": "Vet'ion", "url": "https://oldschool.runescape.wiki/w/Dragon_pickaxe", "verified": true}
     ],
-    "infernal-pickaxe": [
-      {"type": "other", "where": "Master emote clue reward", "url": "https://oldschool.runescape.wiki/w/Infernal_pickaxe", "verified": true}
-    ],
     "third-age-pickaxe": [
       {"type": "drop", "where": "The Mimic (clue caskets)", "url": "https://oldschool.runescape.wiki/w/3rd_age_pickaxe", "verified": true}
-    ],
-    "crystal-pickaxe": [
-      {"type": "other", "where": "Master emote clue reward", "url": "https://oldschool.runescape.wiki/w/Crystal_pickaxe", "verified": true}
     ],
     "dragon-axe": [
       {"type": "drop", "where": "Dagannoth Rex", "url": "https://oldschool.runescape.wiki/w/Dragon_axe", "verified": true},
@@ -302,20 +296,11 @@
     "dragon-felling-axe": [
       {"type": "shop", "where": "Forestry Shop (Friendly Forester)", "url": "https://oldschool.runescape.wiki/w/Dragon_felling_axe", "verified": true}
     ],
-    "infernal-axe": [
-      {"type": "other", "where": "Master emote clue reward", "url": "https://oldschool.runescape.wiki/w/Infernal_axe", "verified": true}
-    ],
     "third-age-axe": [
       {"type": "drop", "where": "The Mimic (clue caskets)", "url": "https://oldschool.runescape.wiki/w/3rd_age_axe", "verified": true}
     ],
     "third-age-felling-axe": [
       {"type": "shop", "where": "Forestry Shop", "url": "https://oldschool.runescape.wiki/w/3rd_age_felling_axe", "verified": false}
-    ],
-    "crystal-axe": [
-      {"type": "other", "where": "Master emote clue reward", "url": "https://oldschool.runescape.wiki/w/Crystal_axe", "verified": true}
-    ],
-    "crystal-felling-axe": [
-      {"type": "other", "where": "Master emote clue reward", "url": "https://oldschool.runescape.wiki/w/Crystal_felling_axe", "verified": true}
     ],
     "dragon-harpoon": [
       {"type": "drop", "where": "Wyrm", "url": "https://oldschool.runescape.wiki/w/Dragon_harpoon", "verified": true},
