@@ -105,10 +105,24 @@ final class BoostData
 		Recipe recipe;
 	}
 
-	/** Sources that give a boost item without crafting it, by boost id. A boost with no entry has none listed. */
+	/**
+	 * Verified sources that give a boost item without crafting it, by boost id. A boost with no entry has none
+	 * listed. Entries marked verified=false stay in the data for review but never count as a way to obtain it.
+	 */
 	List<Obtain> obtainFor(String boostId)
 	{
+		List<Obtain> out = new ArrayList<>();
 		List<Obtain> list = obtain.get(boostId);
-		return list == null ? new ArrayList<>() : list;
+		if (list != null)
+		{
+			for (Obtain o : list)
+			{
+				if (o.verified)
+				{
+					out.add(o);
+				}
+			}
+		}
+		return out;
 	}
 }

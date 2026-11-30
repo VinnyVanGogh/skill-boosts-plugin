@@ -183,6 +183,46 @@ public class BoostDataTest
 	}
 
 	@Test
+	public void noSourceThatOnlyGivesAComponent()
+	{
+		// The Forestry Shop sells felling axe handles, not felling axes, and the Phantom Muspah drops the
+		// ancient essence a saturated heart is made with, not the heart. A component's source is not the item's.
+		for (java.util.Map.Entry<String, List<BoostData.Obtain>> e : data.obtain.entrySet())
+		{
+			for (BoostData.Obtain o : e.getValue())
+			{
+				String where = o.where.toLowerCase();
+				assertFalse(e.getKey() + ": Forestry Shop sells only components: " + o.where, where.contains("forestry shop"));
+				assertFalse(e.getKey() + ": Muspah drops only essence: " + o.where, where.contains("muspah"));
+			}
+		}
+		for (String id : new String[]{"dragon-felling-axe", "third-age-felling-axe", "saturated-heart"})
+		{
+			assertTrue(id + " is only made, never obtained", data.obtain.get(id) == null);
+		}
+	}
+
+	@Test
+	public void unverifiedSourcesAreNotObtainable()
+	{
+		BoostData d = new BoostData();
+		BoostData.Obtain yes = new BoostData.Obtain();
+		yes.type = "shop";
+		yes.where = "Checked shop";
+		yes.verified = true;
+		BoostData.Obtain no = new BoostData.Obtain();
+		no.type = "shop";
+		no.where = "Unchecked shop";
+		no.verified = false;
+		d.obtain.put("mixed", java.util.Arrays.asList(yes, no));
+		d.obtain.put("unchecked", java.util.Collections.singletonList(no));
+
+		assertEquals(java.util.Collections.singletonList(yes), d.obtainFor("mixed"));
+		assertTrue(d.obtainFor("unchecked").isEmpty());
+		assertTrue(d.obtainFor("absent").isEmpty());
+	}
+
+	@Test
 	public void unlocksAreOrderedAndInRange()
 	{
 		for (java.util.Map.Entry<String, List<BoostData.Unlock>> e : data.unlocks.entrySet())

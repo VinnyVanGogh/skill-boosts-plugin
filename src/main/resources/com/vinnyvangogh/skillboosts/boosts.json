@@ -4,7 +4,7 @@
     "url": "https://oldschool.runescape.wiki/w/Temporary_skill_boost",
     "revision": 15374904,
     "timestamp": "2026-10-18T04:05:19Z",
-    "note": "Boost formulas (base + pct% of your real level, rounded down), drawbacks and the minigame-only tags come from the per-skill subpages of the revision above. Positive visible boosts only: random effects (spicy stew, kebabs), invisible boosts and boosts with no published formula are left out. Recipes, unfinished-potion levels, equip requirements and the 'unlocks' lists are hand-curated and are NOT part of that revision. The 'obtain' lists (shops, drops, spawns, random events) were taken from each item's OSRS Wiki page on 2026-11-30 through a page summariser, not a raw dump, and are not part of that revision; entries with verified=false could not be confirmed from the page body. Item names are matched by name at runtime and have not been checked against the game cache."
+    "note": "Boost formulas (base + pct% of your real level, rounded down), drawbacks and the minigame-only tags come from the per-skill subpages of the revision above. Positive visible boosts only: random effects (spicy stew, kebabs), invisible boosts and boosts with no published formula are left out. Recipes, unfinished-potion levels, equip requirements and the 'unlocks' lists are hand-curated and are NOT part of that revision. The 'obtain' lists (shops, drops, spawns, random events) were taken from each item's OSRS Wiki page on 2026-11-30 through a page summariser, not a raw dump, and are not part of that revision; entries with verified=false could not be confirmed from the page body and are never shown as a way to obtain the item. Item names are matched by name at runtime and have not been checked against the game cache."
   },
   "unfinished": [
     {"name": "Guam potion (unf)", "herb": "Guam leaf", "grimy": "Grimy guam leaf", "cleanLevel": 3, "makeLevel": 1},
@@ -277,9 +277,6 @@
       {"type": "drop", "where": "Colossal Hydra", "url": "https://oldschool.runescape.wiki/w/Imbued_heart", "verified": true},
       {"type": "drop", "where": "Nuclear smoke devil", "url": "https://oldschool.runescape.wiki/w/Imbued_heart", "verified": true}
     ],
-    "saturated-heart": [
-      {"type": "drop", "where": "Phantom Muspah", "url": "https://oldschool.runescape.wiki/w/Saturated_heart", "verified": false}
-    ],
     "dragon-pickaxe": [
       {"type": "drop", "where": "Chaos Elemental", "url": "https://oldschool.runescape.wiki/w/Dragon_pickaxe", "verified": true},
       {"type": "drop", "where": "Callisto", "url": "https://oldschool.runescape.wiki/w/Dragon_pickaxe", "verified": true},
@@ -293,14 +290,8 @@
       {"type": "drop", "where": "Dagannoth Supreme", "url": "https://oldschool.runescape.wiki/w/Dragon_axe", "verified": true},
       {"type": "drop", "where": "Dagannoth Prime", "url": "https://oldschool.runescape.wiki/w/Dragon_axe", "verified": true}
     ],
-    "dragon-felling-axe": [
-      {"type": "shop", "where": "Forestry Shop (Friendly Forester)", "url": "https://oldschool.runescape.wiki/w/Dragon_felling_axe", "verified": true}
-    ],
     "third-age-axe": [
       {"type": "drop", "where": "The Mimic (clue caskets)", "url": "https://oldschool.runescape.wiki/w/3rd_age_axe", "verified": true}
-    ],
-    "third-age-felling-axe": [
-      {"type": "shop", "where": "Forestry Shop", "url": "https://oldschool.runescape.wiki/w/3rd_age_felling_axe", "verified": false}
     ],
     "dragon-harpoon": [
       {"type": "drop", "where": "Wyrm", "url": "https://oldschool.runescape.wiki/w/Dragon_harpoon", "verified": true},
