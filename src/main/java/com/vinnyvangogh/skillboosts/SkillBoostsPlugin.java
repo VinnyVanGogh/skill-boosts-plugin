@@ -3,8 +3,6 @@ package com.vinnyvangogh.skillboosts;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.google.inject.Provides;
-import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -43,6 +41,7 @@ import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
+import net.runelite.client.util.ImageUtil;
 import net.runelite.http.api.item.ItemPrice;
 
 /**
@@ -477,13 +476,9 @@ public class SkillBoostsPlugin extends Plugin
 		return out;
 	}
 
-	private static BufferedImage navIcon()
+	/** The sidebar icon: the bundled 48x48 icon.png scaled to 16x16. */
+	static BufferedImage navIcon()
 	{
-		BufferedImage image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = image.createGraphics();
-		g.setColor(new Color(0xFF981F));
-		g.fillPolygon(new int[]{8, 14, 10, 10, 6, 6, 2}, new int[]{1, 8, 8, 15, 15, 8, 8}, 7);
-		g.dispose();
-		return image;
+		return ImageUtil.resizeImage(ImageUtil.loadImageResource(SkillBoostsPlugin.class, "icon.png"), 16, 16);
 	}
 }
