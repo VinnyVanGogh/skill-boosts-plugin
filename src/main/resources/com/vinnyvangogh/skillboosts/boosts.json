@@ -4,7 +4,7 @@
     "url": "https://oldschool.runescape.wiki/w/Temporary_skill_boost",
     "revision": 15374904,
     "timestamp": "2026-10-18T04:05:19Z",
-    "note": "Boost formulas (base + pct% of your real level, rounded down), drawbacks and the minigame-only tags come from the per-skill subpages of the revision above. Positive visible boosts only: random effects (spicy stew, kebabs), invisible boosts and boosts with no published formula are left out. Recipes, unfinished-potion levels, equip requirements and the 'unlocks' lists are hand-curated and are NOT part of that revision. Item names are matched by name at runtime and have not been checked against the game cache."
+    "note": "Boost formulas (base + pct% of your real level, rounded down), drawbacks and the minigame-only tags come from the per-skill subpages of the revision above. Positive visible boosts only: random effects (spicy stew, kebabs), invisible boosts and boosts with no published formula are left out. Recipes, unfinished-potion levels, equip requirements and the 'unlocks' lists are hand-curated and are NOT part of that revision. The 'obtain' lists (shops, drops, spawns, random events) were taken from each item's OSRS Wiki page on 2026-11-30 through a page summariser, not a raw dump, and are not part of that revision; entries with verified=false could not be confirmed from the page body and are never shown as a way to obtain the item. Item names are matched by name at runtime and have not been checked against the game cache."
   },
   "unfinished": [
     {"name": "Guam potion (unf)", "herb": "Guam leaf", "grimy": "Grimy guam leaf", "cleanLevel": 3, "makeLevel": 1},
@@ -119,6 +119,206 @@
     {"id": "ambrosia", "name": "Ambrosia", "kind": "brew", "where": "Tombs of Amascut", "items": ["Ambrosia"], "boosts": [{"skill": "HITPOINTS", "base": 2, "pct": 25}, {"skill": "PRAYER", "base": 5, "pct": 20}]},
     {"id": "potion-of-power", "name": "Potion of power", "kind": "potion", "where": "Soul Wars", "items": ["Potion of power"], "boosts": [{"skill": "RANGED", "base": 5, "pct": 15}, {"skill": "MAGIC", "base": 5, "pct": 15}]}
   ],
+  "obtain": {
+    "attack-potion": [
+      {"type": "shop", "where": "Warriors' Guild Potion Shop", "url": "https://oldschool.runescape.wiki/w/Attack_potion", "verified": true},
+      {"type": "shop", "where": "Legends Guild General Store", "url": "https://oldschool.runescape.wiki/w/Attack_potion", "verified": true},
+      {"type": "drop", "where": "Possessed Priest", "url": "https://oldschool.runescape.wiki/w/Attack_potion", "verified": true}
+    ],
+    "strength-potion": [
+      {"type": "drop", "where": "Fire giant", "url": "https://oldschool.runescape.wiki/w/Strength_potion", "verified": true},
+      {"type": "drop", "where": "Giant skeleton (Tarn's Lair)", "url": "https://oldschool.runescape.wiki/w/Strength_potion", "verified": true},
+      {"type": "shop", "where": "Warriors' Guild Potion Shop", "url": "https://oldschool.runescape.wiki/w/Strength_potion", "verified": true}
+    ],
+    "defence-potion": [
+      {"type": "drop", "where": "Abyssal demon", "url": "https://oldschool.runescape.wiki/w/Defence_potion", "verified": true},
+      {"type": "drop", "where": "Black demon", "url": "https://oldschool.runescape.wiki/w/Defence_potion", "verified": true},
+      {"type": "shop", "where": "Warriors' Guild Potion Shop", "url": "https://oldschool.runescape.wiki/w/Defence_potion", "verified": true}
+    ],
+    "combat-potion": [
+      {"type": "drop", "where": "Sergeant Strongstack (Bandos GWD)", "url": "https://oldschool.runescape.wiki/w/Combat_potion", "verified": true},
+      {"type": "drop", "where": "Skeleton (Tarn's Lair)", "url": "https://oldschool.runescape.wiki/w/Combat_potion", "verified": true}
+    ],
+    "ranging-potion": [
+      {"type": "drop", "where": "Kalphite Queen", "url": "https://oldschool.runescape.wiki/w/Ranging_potion", "verified": true},
+      {"type": "drop", "where": "Kree'arra", "url": "https://oldschool.runescape.wiki/w/Ranging_potion", "verified": true},
+      {"type": "shop", "where": "Alliance Supplies, The Fractured Archive", "url": "https://oldschool.runescape.wiki/w/Ranging_potion", "verified": true}
+    ],
+    "magic-potion": [
+      {"type": "drop", "where": "Commander Zilyana", "url": "https://oldschool.runescape.wiki/w/Magic_potion", "verified": true},
+      {"type": "drop", "where": "Possessed Priest", "url": "https://oldschool.runescape.wiki/w/Magic_potion", "verified": true}
+    ],
+    "super-attack": [
+      {"type": "drop", "where": "Steel dragon", "url": "https://oldschool.runescape.wiki/w/Super_attack", "verified": true},
+      {"type": "drop", "where": "K'ril Tsutsaroth", "url": "https://oldschool.runescape.wiki/w/Super_attack", "verified": true},
+      {"type": "random_event", "where": "Jekyll and Hyde (avantoe)", "url": "https://oldschool.runescape.wiki/w/Super_attack", "verified": true}
+    ],
+    "super-strength": [
+      {"type": "drop", "where": "Iron dragon", "url": "https://oldschool.runescape.wiki/w/Super_strength", "verified": true},
+      {"type": "drop", "where": "K'ril Tsutsaroth", "url": "https://oldschool.runescape.wiki/w/Super_strength", "verified": true},
+      {"type": "random_event", "where": "Jekyll and Hyde (snapdragon)", "url": "https://oldschool.runescape.wiki/w/Super_strength", "verified": true}
+    ],
+    "super-defence": [
+      {"type": "drop", "where": "Commander Zilyana", "url": "https://oldschool.runescape.wiki/w/Super_defence", "verified": true},
+      {"type": "drop", "where": "Kree'arra", "url": "https://oldschool.runescape.wiki/w/Super_defence", "verified": true},
+      {"type": "random_event", "where": "Jekyll and Hyde (lantadyme)", "url": "https://oldschool.runescape.wiki/w/Super_defence", "verified": true}
+    ],
+    "super-combat": [
+      {"type": "drop", "where": "Chaos Elemental", "url": "https://oldschool.runescape.wiki/w/Super_combat_potion", "verified": true},
+      {"type": "drop", "where": "Kalphite Queen", "url": "https://oldschool.runescape.wiki/w/Super_combat_potion", "verified": true},
+      {"type": "shop", "where": "Alliance Supplies, The Fractured Archive", "url": "https://oldschool.runescape.wiki/w/Super_combat_potion", "verified": true}
+    ],
+    "saradomin-brew": [
+      {"type": "drop", "where": "Commander Zilyana", "url": "https://oldschool.runescape.wiki/w/Saradomin_brew", "verified": true},
+      {"type": "drop", "where": "The Nightmare", "url": "https://oldschool.runescape.wiki/w/Saradomin_brew", "verified": true},
+      {"type": "shop", "where": "Theatre of Blood Supplies", "url": "https://oldschool.runescape.wiki/w/Saradomin_brew", "verified": true}
+    ],
+    "zamorak-brew": [
+      {"type": "drop", "where": "K'ril Tsutsaroth", "url": "https://oldschool.runescape.wiki/w/Zamorak_brew", "verified": true},
+      {"type": "drop", "where": "The Nightmare", "url": "https://oldschool.runescape.wiki/w/Zamorak_brew", "verified": true}
+    ],
+    "ancient-brew": [
+      {"type": "drop", "where": "Spiritual mage (Zaros)", "url": "https://oldschool.runescape.wiki/w/Ancient_brew", "verified": true},
+      {"type": "drop", "where": "The Whisperer", "url": "https://oldschool.runescape.wiki/w/Ancient_brew", "verified": true}
+    ],
+    "garden-pie": [
+      {"type": "shop", "where": "Pie Shop, Cooks' Guild", "url": "https://oldschool.runescape.wiki/w/Garden_pie", "verified": true},
+      {"type": "shop", "where": "Yarnio's Baked Goods, Cam Torum", "url": "https://oldschool.runescape.wiki/w/Garden_pie", "verified": true}
+    ],
+    "fish-pie": [
+      {"type": "shop", "where": "Pie Shop, Cooks' Guild", "url": "https://oldschool.runescape.wiki/w/Fish_pie", "verified": true},
+      {"type": "shop", "where": "Yarnio's Baked Goods, Cam Torum", "url": "https://oldschool.runescape.wiki/w/Fish_pie", "verified": true}
+    ],
+    "admiral-pie": [
+      {"type": "shop", "where": "Pie Shop, Cooks' Guild", "url": "https://oldschool.runescape.wiki/w/Admiral_pie", "verified": true}
+    ],
+    "wild-pie": [
+      {"type": "shop", "where": "Pie Shop, Cooks' Guild", "url": "https://oldschool.runescape.wiki/w/Wild_pie", "verified": true},
+      {"type": "drop", "where": "Yama", "url": "https://oldschool.runescape.wiki/w/Wild_pie", "verified": true}
+    ],
+    "summer-pie": [
+      {"type": "shop", "where": "Pie Shop, Cooks' Guild", "url": "https://oldschool.runescape.wiki/w/Summer_pie", "verified": true},
+      {"type": "drop", "where": "Cerberus", "url": "https://oldschool.runescape.wiki/w/Summer_pie", "verified": true}
+    ],
+    "beer": [
+      {"type": "shop", "where": "Blue Moon Inn, Varrock", "url": "https://oldschool.runescape.wiki/w/Beer", "verified": true},
+      {"type": "shop", "where": "Rusty Anchor Inn, Port Sarim", "url": "https://oldschool.runescape.wiki/w/Beer", "verified": true},
+      {"type": "shop", "where": "Rellekka Longhall Bar, Rellekka", "url": "https://oldschool.runescape.wiki/w/Beer", "verified": true},
+      {"type": "drop", "where": "Drink troll queen", "url": "https://oldschool.runescape.wiki/w/Beer", "verified": true},
+      {"type": "spawn", "where": "Barbarian Village", "url": "https://oldschool.runescape.wiki/w/Beer", "verified": true}
+    ],
+    "keg-of-beer": [
+      {"type": "shop", "where": "Rellekka Longhall Bar, Rellekka", "url": "https://oldschool.runescape.wiki/w/Keg_of_beer", "verified": true},
+      {"type": "drop", "where": "Black Guard", "url": "https://oldschool.runescape.wiki/w/Keg_of_beer", "verified": true}
+    ],
+    "brandy": [
+      {"type": "shop", "where": "The Asp & Snake Bar, Pollnivneach", "url": "https://oldschool.runescape.wiki/w/Brandy", "verified": true},
+      {"type": "shop", "where": "Funch's Fine Groceries, Grand Tree", "url": "https://oldschool.runescape.wiki/w/Brandy", "verified": true},
+      {"type": "drop", "where": "Drink troll", "url": "https://oldschool.runescape.wiki/w/Brandy", "verified": true}
+    ],
+    "sun-shine": [
+      {"type": "shop", "where": "The Lost Pickaxe, Cam Torum", "url": "https://oldschool.runescape.wiki/w/Sun-shine", "verified": true},
+      {"type": "shop", "where": "Stick Your Ore Inn, Mistrock", "url": "https://oldschool.runescape.wiki/w/Sun-shine", "verified": true}
+    ],
+    "moon-lite": [
+      {"type": "shop", "where": "The Flaming Arrow, Civitas illa Fortis", "url": "https://oldschool.runescape.wiki/w/Moon-lite", "verified": true},
+      {"type": "shop", "where": "Sunlight's Sanctum, Aldarin", "url": "https://oldschool.runescape.wiki/w/Moon-lite", "verified": true}
+    ],
+    "short-green-guy": [
+      {"type": "shop", "where": "Gabooty's Drinky Store, Tai Bwo Wannai", "url": "https://oldschool.runescape.wiki/w/Short_green_guy", "verified": true}
+    ],
+    "karamjan-rum": [
+      {"type": "shop", "where": "Dead Man's Chest, Brimhaven", "url": "https://oldschool.runescape.wiki/w/Karamjan_rum", "verified": true},
+      {"type": "shop", "where": "Karamja Wines, Spirits, and Beers", "url": "https://oldschool.runescape.wiki/w/Karamjan_rum", "verified": true}
+    ],
+    "grog": [
+      {"type": "shop", "where": "Dead Man's Chest, Brimhaven", "url": "https://oldschool.runescape.wiki/w/Grog", "verified": true},
+      {"type": "shop", "where": "The Asp & Snake Bar, Pollnivneach", "url": "https://oldschool.runescape.wiki/w/Grog", "verified": true}
+    ],
+    "wizard-blizzard": [
+      {"type": "shop", "where": "Gabooty's Drinky Store, Tai Bwo Wannai", "url": "https://oldschool.runescape.wiki/w/Wizard_blizzard", "verified": true}
+    ],
+    "blurberry-special": [
+      {"type": "shop", "where": "Gabooty's Drinky Store, Tai Bwo Wannai", "url": "https://oldschool.runescape.wiki/w/Blurberry_special", "verified": true}
+    ],
+    "drunk-dragon": [
+      {"type": "shop", "where": "Gabooty's Drinky Store, Tai Bwo Wannai", "url": "https://oldschool.runescape.wiki/w/Drunk_dragon", "verified": true}
+    ],
+    "choc-saturday": [
+      {"type": "shop", "where": "Gabooty's Drinky Store, Tai Bwo Wannai", "url": "https://oldschool.runescape.wiki/w/Choc_saturday", "verified": true}
+    ],
+    "blood-pint": [
+      {"type": "shop", "where": "The Crypt pub, Darkmeyer", "url": "https://oldschool.runescape.wiki/w/Blood_pint", "verified": true}
+    ],
+    "bandits-brew": [
+      {"type": "shop", "where": "The Big Heist Lodge, Bandit Camp", "url": "https://oldschool.runescape.wiki/w/Bandit's_brew", "verified": false}
+    ],
+    "dwarven-stout": [
+      {"type": "shop", "where": "The Toad and Chicken, Burthorpe", "url": "https://oldschool.runescape.wiki/w/Dwarven_stout", "verified": true},
+      {"type": "shop", "where": "Rising Sun Inn, Falador", "url": "https://oldschool.runescape.wiki/w/Dwarven_stout", "verified": true},
+      {"type": "drop", "where": "Giant rockslug", "url": "https://oldschool.runescape.wiki/w/Dwarven_stout", "verified": true}
+    ],
+    "dwarven-stout-m": [
+      {"type": "other", "where": "Quest reward: Forgettable Tale of a Drunken Dwarf", "url": "https://oldschool.runescape.wiki/w/Dwarven_stout(m)", "verified": false}
+    ],
+    "steamforge-brew": [
+      {"type": "shop", "where": "The Lost Pickaxe, Cam Torum", "url": "https://oldschool.runescape.wiki/w/Steamforge_brew", "verified": true},
+      {"type": "shop", "where": "Stick Your Ore Inn, Mistrock", "url": "https://oldschool.runescape.wiki/w/Steamforge_brew", "verified": true}
+    ],
+    "wizards-mind-bomb": [
+      {"type": "shop", "where": "The Toad and Chicken, Burthorpe", "url": "https://oldschool.runescape.wiki/w/Wizard's_mind_bomb", "verified": true},
+      {"type": "shop", "where": "Rising Sun Inn, Falador", "url": "https://oldschool.runescape.wiki/w/Wizard's_mind_bomb", "verified": true},
+      {"type": "drop", "where": "Drink troll", "url": "https://oldschool.runescape.wiki/w/Wizard's_mind_bomb", "verified": true}
+    ],
+    "chefs-delight": [
+      {"type": "drop", "where": "Gourmet impling", "url": "https://oldschool.runescape.wiki/w/Chef's_delight", "verified": true}
+    ],
+    "imbued-heart": [
+      {"type": "drop", "where": "Colossal Hydra", "url": "https://oldschool.runescape.wiki/w/Imbued_heart", "verified": true},
+      {"type": "drop", "where": "Nuclear smoke devil", "url": "https://oldschool.runescape.wiki/w/Imbued_heart", "verified": true}
+    ],
+    "dragon-pickaxe": [
+      {"type": "drop", "where": "Chaos Elemental", "url": "https://oldschool.runescape.wiki/w/Dragon_pickaxe", "verified": true},
+      {"type": "drop", "where": "Callisto", "url": "https://oldschool.runescape.wiki/w/Dragon_pickaxe", "verified": true},
+      {"type": "drop", "where": "Vet'ion", "url": "https://oldschool.runescape.wiki/w/Dragon_pickaxe", "verified": true}
+    ],
+    "third-age-pickaxe": [
+      {"type": "drop", "where": "The Mimic (clue caskets)", "url": "https://oldschool.runescape.wiki/w/3rd_age_pickaxe", "verified": true}
+    ],
+    "dragon-axe": [
+      {"type": "drop", "where": "Dagannoth Rex", "url": "https://oldschool.runescape.wiki/w/Dragon_axe", "verified": true},
+      {"type": "drop", "where": "Dagannoth Supreme", "url": "https://oldschool.runescape.wiki/w/Dragon_axe", "verified": true},
+      {"type": "drop", "where": "Dagannoth Prime", "url": "https://oldschool.runescape.wiki/w/Dragon_axe", "verified": true}
+    ],
+    "third-age-axe": [
+      {"type": "drop", "where": "The Mimic (clue caskets)", "url": "https://oldschool.runescape.wiki/w/3rd_age_axe", "verified": true}
+    ],
+    "dragon-harpoon": [
+      {"type": "drop", "where": "Wyrm", "url": "https://oldschool.runescape.wiki/w/Dragon_harpoon", "verified": true},
+      {"type": "drop", "where": "Shadow Wyrm", "url": "https://oldschool.runescape.wiki/w/Dragon_harpoon", "verified": true}
+    ],
+    "attack-cape": [
+      {"type": "shop", "where": "Ajjat, Warriors' Guild (99 Attack)", "url": "https://oldschool.runescape.wiki/w/Attack_cape", "verified": true}
+    ],
+    "strength-cape": [
+      {"type": "shop", "where": "Sloane, Warriors' Guild (99 Strength)", "url": "https://oldschool.runescape.wiki/w/Strength_cape", "verified": true}
+    ],
+    "defence-cape": [
+      {"type": "shop", "where": "Captain Harlan, Lumbridge (99 Defence)", "url": "https://oldschool.runescape.wiki/w/Defence_cape", "verified": true}
+    ],
+    "construction-cape": [
+      {"type": "shop", "where": "Estate agents (99 Construction)", "url": "https://oldschool.runescape.wiki/w/Construction_cape", "verified": true}
+    ],
+    "prayer-cape": [
+      {"type": "shop", "where": "Brother Jered, Edgeville Monastery (99 Prayer)", "url": "https://oldschool.runescape.wiki/w/Prayer_cape", "verified": true}
+    ],
+    "slayer-cape": [
+      {"type": "shop", "where": "Duradel, Shilo Village (99 Slayer)", "url": "https://oldschool.runescape.wiki/w/Slayer_cape", "verified": true}
+    ],
+    "thieving-cape": [
+      {"type": "shop", "where": "Martin Thwait, Rogues' Den (99 Thieving)", "url": "https://oldschool.runescape.wiki/w/Thieving_cape", "verified": true}
+    ]
+  },
   "unlocks": {
     "ATTACK": [
       {"level": 40, "text": "Rune weapons"},

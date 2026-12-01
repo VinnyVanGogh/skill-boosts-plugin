@@ -65,6 +65,8 @@ final class BoostEvaluator
 		}
 		List<String> missing = status == Status.CAN_GET && made != null ? made.missing : Collections.emptyList();
 		int makeable = made == null ? 0 : made.batches;
+		List<BoostData.Obtain> sources = count == 0 && unmet.isEmpty()
+			? data.obtainFor(boost.id) : Collections.<BoostData.Obtain>emptyList();
 
 		List<BoostRow> rows = new ArrayList<>();
 		for (BoostData.Effect effect : boost.boosts)
@@ -72,7 +74,7 @@ final class BoostEvaluator
 			int level = player.level(effect.skill);
 			int amount = BoostMath.amount(effect, level);
 			rows.add(new BoostRow(boost, effect.skill, status, level, amount, count, makeable, unmet, missing,
-				drawbackText(boost, player), unlocksBetween(effect.skill, level, level + amount)));
+				drawbackText(boost, player), unlocksBetween(effect.skill, level, level + amount), sources));
 		}
 		return rows;
 	}

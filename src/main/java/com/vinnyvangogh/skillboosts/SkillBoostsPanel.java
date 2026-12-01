@@ -56,7 +56,7 @@ final class SkillBoostsPanel extends PluginPanel
 			skillBox.addItem(BoostEvaluator.title(skill));
 		}
 		skillBox.setToolTipText("Show one skill's boosts");
-		statusBox.setToolTipText("Have it: in bank, inventory or worn. Can make: you hold every ingredient and level. Missing: neither.");
+		statusBox.setToolTipText("Have: in bank, inventory or worn. Can make: you hold every ingredient and level. Can obtain: a shop, drop, spawn or random event gives it. Missing: neither held nor makeable.");
 		search.setToolTipText("Search boost, item or skill");
 
 		JPanel filters = new JPanel(new GridLayout(0, 1, 0, 4));
@@ -114,7 +114,7 @@ final class SkillBoostsPanel extends PluginPanel
 		{
 			return false;
 		}
-		if (!status.accepts(row.status))
+		if (!status.accepts(row))
 		{
 			return false;
 		}
@@ -211,6 +211,10 @@ final class SkillBoostsPanel extends PluginPanel
 		text.setOpaque(false);
 		text.add(line(r.boost.name, Color.WHITE, true));
 		text.add(line(statusText(r), statusColor(r.status), false));
+		if (r.obtainable)
+		{
+			text.add(line(obtainText(r.sources), ColorScheme.LIGHT_GRAY_COLOR, false));
+		}
 		text.add(line(BoostMath.signed(r.amount) + " " + BoostEvaluator.title(r.skill) + " → " + r.levelAfter,
 			Color.WHITE, false));
 		if (!r.drawbacks.isEmpty())
@@ -241,12 +245,27 @@ final class SkillBoostsPanel extends PluginPanel
 		return card;
 	}
 
+	/** "Can obtain: shop Blue Moon Inn; drop Hill Giant", at most three sources. */
+	static String obtainText(List<BoostData.Obtain> sources)
+	{
+		List<String> parts = new ArrayList<>();
+		for (BoostData.Obtain o : sources)
+		{
+			if (parts.size() == 3)
+			{
+				break;
+			}
+			parts.add(o.type.replace('_', ' ') + " " + o.where);
+		}
+		return "Can obtain: " + String.join("; ", parts);
+	}
+
 	static String statusText(BoostRow r)
 	{
 		switch (r.status)
 		{
 			case HAVE:
-				return "Have it: " + r.held + (r.boost.kind.equals("potion") || r.boost.kind.equals("brew") ? " doses" : "");
+				return "Have: " + r.held + (r.boost.kind.equals("potion") || r.boost.kind.equals("brew") ? " doses" : "");
 			case CAN_MAKE:
 				return "Can make: up to " + r.makeable;
 			case LOCKED:
