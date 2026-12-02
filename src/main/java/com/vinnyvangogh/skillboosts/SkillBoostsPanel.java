@@ -32,7 +32,9 @@ final class SkillBoostsPanel extends PluginPanel
 {
 	static final String ALL_SKILLS = "All skills";
 	/** Text width inside a card; the sidebar is 225px wide with padding and an icon. */
-	private static final int TEXT_WIDTH = 140;
+	static final int TEXT_WIDTH = 120;
+	/** Width of the sidebar content area: 225px minus the 10px padding either side. */
+	static final int CONTENT_WIDTH = 205;
 
 	private final ItemManager itemManager;
 	private final JComboBox<String> skillBox = new JComboBox<>();
@@ -150,9 +152,9 @@ final class SkillBoostsPanel extends PluginPanel
 			}
 		}
 
-		note.setText(loggedIn
+		note.setText(wrapped(loggedIn
 			? shown.size() + " boosts. Bank is remembered from your last visit."
-			: "Log in to see your levels and items.");
+			: "Log in to see your levels and items.", CONTENT_WIDTH));
 		list.removeAll();
 		String lastSkill = null;
 		for (BoostRow r : shown)
@@ -292,11 +294,17 @@ final class SkillBoostsPanel extends PluginPanel
 
 	private static JLabel line(String text, Color color, boolean bold)
 	{
-		JLabel label = new JLabel("<html><div style='width:" + TEXT_WIDTH + "px'>" + escape(text) + "</div></html>");
+		JLabel label = new JLabel(wrapped(text, TEXT_WIDTH));
 		label.setFont(bold ? FontManager.getRunescapeBoldFont() : FontManager.getRunescapeSmallFont());
 		label.setForeground(color);
 		label.setAlignmentX(LEFT_ALIGNMENT);
 		return label;
+	}
+
+	/** HTML that wraps at a fixed pixel width instead of running past the panel edge. */
+	static String wrapped(String text, int width)
+	{
+		return "<html><div style='width:" + width + "px'>" + escape(text) + "</div></html>";
 	}
 
 	private static String escape(String s)
