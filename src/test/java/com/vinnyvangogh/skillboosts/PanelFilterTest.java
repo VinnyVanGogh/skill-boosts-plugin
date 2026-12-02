@@ -90,6 +90,16 @@ public class PanelFilterTest
 	}
 
 	@Test
+	public void statusLineWrapsInsteadOfTruncating()
+	{
+		String html = SkillBoostsPanel.wrapped("98 boosts. Bank is remembered from your last visit.", SkillBoostsPanel.CONTENT_WIDTH);
+		assertTrue(html.contains("width:" + SkillBoostsPanel.CONTENT_WIDTH + "px"));
+		assertTrue(SkillBoostsPanel.CONTENT_WIDTH <= 225);
+		// icon 36 + gap 6 + card padding 12 + text must fit the content width.
+		assertTrue(36 + 6 + 12 + SkillBoostsPanel.TEXT_WIDTH <= SkillBoostsPanel.CONTENT_WIDTH);
+	}
+
+	@Test
 	public void canObtainSkipsHeldItems()
 	{
 		BoostRow have = row("super-attack");
