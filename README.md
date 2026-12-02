@@ -17,8 +17,6 @@ Filter by skill, by All / Have / Can make / Can obtain / Missing, or search by b
 
 ![Skill Boosts panel](docs/images/panel.png)
 
-*Screenshot pending: it needs a logged-in client, which the build environment does not have.*
-
 ## Settings
 
 | Setting | Default | What it does |
