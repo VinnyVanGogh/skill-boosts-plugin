@@ -33,6 +33,12 @@ final class BoostData
 		String skill;
 		int base;
 		int pct;
+		/** Optional upper cap on the boost amount (0 means uncapped). */
+		int max;
+		/** Optional named special formula: "anglerfish", "dragon_battleaxe", "moonlight". */
+		String formula;
+		/** True when the boost is random and {@code base} is the maximum positive boost. */
+		boolean random;
 	}
 
 	static final class Level
@@ -89,6 +95,19 @@ final class BoostData
 		boolean verified;
 	}
 
+	/**
+	 * The four required acquisition fields for a boost, all plain ASCII.
+	 * When {@code verified} is false, the panel displays "unknown" instead of guessing.
+	 */
+	static final class Details
+	{
+		String make;
+		String requires;
+		String where;
+		String how;
+		boolean verified;
+	}
+
 	static final class Boost
 	{
 		String id;
@@ -103,6 +122,20 @@ final class BoostData
 		String where;
 		String note;
 		Recipe recipe;
+		/** True for invisible boosts (e.g. Crystal saw, Celestial ring). */
+		boolean invisible;
+		/** Whether an invisible boost lets you perform higher-level actions (only Crystal saw). */
+		Boolean unlocksContent;
+		Details details;
+
+		boolean canUnlock()
+		{
+			if (unlocksContent != null)
+			{
+				return unlocksContent;
+			}
+			return !invisible;
+		}
 	}
 
 	/**

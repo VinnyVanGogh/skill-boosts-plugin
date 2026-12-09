@@ -78,7 +78,41 @@ public class BoostMathTest
 		assertEquals("super attack", Names.normalize("  Super   attack (3) "));
 		assertEquals("guam potion (unf)", Names.normalize("Guam potion (unf)"));
 		assertEquals("cup of tea (clay)", Names.normalize("Cup of tea (clay)"));
+		assertEquals("chichilihui rose", Names.normalize("Chichilihui ros\u00e9"));
+		assertEquals("grubs a la mode", Names.normalize("Grubs \u00e0 la mode"));
 		assertEquals(4, Names.doses("Super attack(4)"));
 		assertEquals(1, Names.doses("Imbued heart"));
+	}
+
+	@Test
+	public void specialFormulasMatchWikiTables()
+	{
+		// Anglerfish: floor(hp/10) + 2*floor(hp/25) + 5*floor(hp/93) + 2
+		BoostData.Effect angler = TestData.boost(data, "anglerfish").boosts.get(0);
+		assertEquals(3, BoostMath.amount(angler, TestData.player(10, java.util.Set.of())));
+		assertEquals(6, BoostMath.amount(angler, TestData.player(25, java.util.Set.of())));
+		assertEquals(12, BoostMath.amount(angler, TestData.player(60, java.util.Set.of())));
+		assertEquals(17, BoostMath.amount(angler, TestData.player(92, java.util.Set.of())));
+		assertEquals(22, BoostMath.amount(angler, TestData.player(93, java.util.Set.of())));
+		assertEquals(22, BoostMath.amount(angler, TestData.player(99, java.util.Set.of())));
+
+		// Haddock: min(floor(hp * 0.2), 10)
+		BoostData.Effect haddock = TestData.boost(data, "haddock").boosts.get(0);
+		assertEquals(2, BoostMath.amount(haddock, TestData.player(10, java.util.Set.of())));
+		assertEquals(6, BoostMath.amount(haddock, TestData.player(30, java.util.Set.of())));
+		assertEquals(10, BoostMath.amount(haddock, TestData.player(50, java.util.Set.of())));
+		assertEquals(10, BoostMath.amount(haddock, TestData.player(99, java.util.Set.of())));
+
+		// Dragon battleaxe: 10 + floor(levelsDrained / 4) where each of Atk/Def/Rng/Mag drains floor(lvl * 0.1)
+		BoostData.Effect dba = TestData.boost(data, "dragon-battleaxe").boosts.get(0);
+		assertEquals(19, BoostMath.amount(dba, TestData.player(90, java.util.Set.of())));
+		assertEquals(16, BoostMath.amount(dba, TestData.player(60, java.util.Set.of())));
+
+		// Moonlight potion scales with Herblore
+		BoostData.Boost moonlight = TestData.boost(data, "moonlight-potion");
+		BoostData.Effect moonDef = moonlight.boosts.stream().filter(e -> e.skill.equals("DEFENCE")).findFirst().get();
+		assertEquals(9, BoostMath.amount(moonDef, TestData.player(60, java.util.Set.of(), "HERBLORE", 40)));
+		assertEquals(14, BoostMath.amount(moonDef, TestData.player(60, java.util.Set.of(), "HERBLORE", 66)));
+		assertEquals(19, BoostMath.amount(moonDef, TestData.player(60, java.util.Set.of(), "HERBLORE", 70)));
 	}
 }
