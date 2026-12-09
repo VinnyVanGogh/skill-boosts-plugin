@@ -25,13 +25,48 @@ final class BoostDataLoader
 			}
 			try (Reader reader = new InputStreamReader(in, "UTF-8"))
 			{
-				BoostData data = gson.fromJson(reader, BoostData.class);
-				if (data == null)
-				{
-					throw new IOException("empty " + RESOURCE);
-				}
-				return normalize(data);
+				return parse(gson, reader);
 			}
+		}
+	}
+
+	static BoostData parse(Gson gson, Reader reader) throws IOException
+	{
+		BoostData data = gson.fromJson(reader, BoostData.class);
+		if (data == null)
+		{
+			throw new IOException("empty " + RESOURCE);
+		}
+		normalize(data);
+		validate(data);
+		return data;
+	}
+
+	static void validate(BoostData data) throws IOException
+	{
+		if (data.schema < 2)
+		{
+			throw new IOException("unsupported boosts.json schema " + data.schema + " (need >= 2)");
+		}
+		for (BoostData.Boost b : data.boosts)
+		{
+			String id = b.id == null ? "<missing id>" : b.id;
+			if (b.details == null)
+			{
+				throw new IOException("boost " + id + ": missing details");
+			}
+			requireField(id, "make", b.details.make);
+			requireField(id, "requires", b.details.requires);
+			requireField(id, "where", b.details.where);
+			requireField(id, "how", b.details.how);
+		}
+	}
+
+	private static void requireField(String id, String field, String value) throws IOException
+	{
+		if (value == null || value.trim().isEmpty())
+		{
+			throw new IOException("boost " + id + ": missing or empty details." + field);
 		}
 	}
 

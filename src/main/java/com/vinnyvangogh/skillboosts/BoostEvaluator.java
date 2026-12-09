@@ -72,9 +72,12 @@ final class BoostEvaluator
 		for (BoostData.Effect effect : boost.boosts)
 		{
 			int level = player.level(effect.skill);
-			int amount = BoostMath.amount(effect, level);
+			int amount = BoostMath.amount(effect, player);
+			List<String> unlocks = boost.canUnlock()
+				? unlocksBetween(effect.skill, level, level + amount)
+				: Collections.emptyList();
 			rows.add(new BoostRow(boost, effect.skill, status, level, amount, count, makeable, unmet, missing,
-				drawbackText(boost, player), unlocksBetween(effect.skill, level, level + amount), sources));
+				drawbackText(boost, player), unlocks, sources, effect.random, boost.invisible));
 		}
 		return rows;
 	}

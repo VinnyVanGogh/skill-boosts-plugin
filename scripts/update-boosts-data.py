@@ -30,8 +30,8 @@ DATA = "src/main/resources/com/vinnyvangogh/skillboosts/boosts.json"
 SUBPAGES = [
     "Agility", "Attack", "Construction", "Cooking", "Crafting", "Defence", "Farming",
     "Firemaking", "Fishing", "Fletching", "Herblore", "Hitpoints", "Hunter", "Magic",
-    "Mining", "Prayer", "Ranged", "Runecraft", "Slayer", "Smithing", "Strength",
-    "Thieving", "Woodcutting",
+    "Mining", "Prayer", "Ranged", "Runecraft", "Sailing", "Slayer", "Smithing",
+    "Strength", "Thieving", "Woodcutting",
 ]
 HEADERS = {"User-Agent": "skill-boosts-plugin data check (dev script)"}
 

@@ -27,10 +27,14 @@ final class BoostRow
 	final List<BoostData.Obtain> sources;
 	/** Not held, requirements met, and the data lists at least one source. */
 	final boolean obtainable;
+	/** True when the boost amount is random (amount is the maximum positive boost). */
+	final boolean random;
+	/** True for invisible boosts. */
+	final boolean invisible;
 
 	BoostRow(BoostData.Boost boost, String skill, Status status, int levelNow, int amount, int held, int makeable,
 		List<String> unmet, List<String> missingIngredients, List<String> drawbacks, List<String> unlocks,
-		List<BoostData.Obtain> sources)
+		List<BoostData.Obtain> sources, boolean random, boolean invisible)
 	{
 		this.sources = sources;
 		this.obtainable = !sources.isEmpty();
@@ -46,5 +50,7 @@ final class BoostRow
 		this.missingIngredients = missingIngredients;
 		this.drawbacks = drawbacks;
 		this.unlocks = unlocks;
+		this.random = random;
+		this.invisible = invisible;
 	}
 }

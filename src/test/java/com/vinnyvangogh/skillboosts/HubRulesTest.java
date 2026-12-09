@@ -78,6 +78,41 @@ public class HubRulesTest
 		assertTrue("Plugin Hub rule violations:\n  " + String.join("\n  ", violations), violations.isEmpty());
 	}
 
+	@Test
+	public void noNonAsciiInMainSourcesResourcesOrDocs() throws IOException
+	{
+		List<Path> toCheck = new ArrayList<>(javaFiles());
+		toCheck.add(Paths.get("src", "main", "resources", "com", "vinnyvangogh", "skillboosts", "boosts.json"));
+		toCheck.add(Paths.get("README.md"));
+		toCheck.add(Paths.get("docs", "boost-coverage.md"));
+		List<String> violations = new ArrayList<>();
+		for (Path file : toCheck)
+		{
+			if (!Files.exists(file))
+			{
+				violations.add(file + ": missing required file");
+				continue;
+			}
+			List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+			for (int i = 0; i < lines.size(); i++)
+			{
+				String line = lines.get(i);
+				for (int j = 0; j < line.length(); j++)
+				{
+					char c = line.charAt(j);
+					if (c > 0x7E || (c < 0x20 && c != '\t'))
+					{
+						violations.add(String.format("%s:%d col %d non-ASCII U+%04X in: %s",
+							file, i + 1, j + 1, (int) c, line.trim()));
+						break;
+					}
+				}
+			}
+		}
+		assertTrue("Non-ASCII characters found (RuneLite font renders boxes/squiggly F):\n  "
+			+ String.join("\n  ", violations), violations.isEmpty());
+	}
+
 	/** The checker has to fire on what it is meant to catch, or its silence means nothing. */
 	@Test
 	public void rulesCatchWhatTheyClaim()

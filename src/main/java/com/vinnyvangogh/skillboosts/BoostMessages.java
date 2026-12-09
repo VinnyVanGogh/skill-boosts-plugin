@@ -75,12 +75,13 @@ final class BoostMessages
 		List<BoostRow> reaching = new ArrayList<>();
 		for (BoostRow r : rows)
 		{
-			if (r.skill.equals(skill) && r.status != Status.LOCKED && r.levelAfter >= target)
+			if (r.skill.equals(skill) && r.status != Status.LOCKED && r.boost.canUnlock() && r.levelAfter >= target)
 			{
 				reaching.add(r);
 			}
 		}
 		reaching.sort(Comparator.comparing((BoostRow r) -> r.status)
+			.thenComparing(r -> r.random)
 			.thenComparingInt(r -> r.amount)
 			.thenComparing(r -> r.boost.name));
 

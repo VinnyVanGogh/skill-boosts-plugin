@@ -5,6 +5,13 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import com.google.gson.Gson;
+import java.io.IOException;
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -27,15 +34,18 @@ public class BoostDataTest
 	@Test
 	public void sourceRevisionIsRecorded()
 	{
-		assertEquals(1, data.schema);
+		assertEquals(2, data.schema);
 		assertTrue(data.source.revision > 0);
 		assertTrue(data.source.url.startsWith("https://oldschool.runescape.wiki/"));
 		assertNotNull(data.source.timestamp);
+		assertTrue("source.note must record fetched page revisions",
+			data.source.note != null && data.source.note.contains("rev "));
 	}
 
 	@Test
 	public void idsAreUniqueAndFilled()
 	{
+		Set<String> nonItemKinds = Set.of("npc", "altar", "object", "location");
 		Set<String> seen = new HashSet<>();
 		for (BoostData.Boost b : data.boosts)
 		{
@@ -43,8 +53,44 @@ public class BoostDataTest
 			assertTrue("duplicate id " + b.id, seen.add(b.id));
 			assertTrue(b.id + ": name", b.name != null && !b.name.isEmpty());
 			assertTrue(b.id + ": kind", b.kind != null && !b.kind.isEmpty());
-			assertFalse(b.id + ": no item names", b.items.isEmpty());
+			if (!nonItemKinds.contains(b.kind))
+			{
+				assertFalse(b.id + ": no item names", b.items.isEmpty());
+			}
 			assertFalse(b.id + ": no effects", b.boosts.isEmpty());
+			assertNotNull(b.id + ": missing details", b.details);
+			assertTrue(b.id + ": blank details.make", b.details.make != null && !b.details.make.trim().isEmpty());
+			assertTrue(b.id + ": blank details.requires", b.details.requires != null && !b.details.requires.trim().isEmpty());
+			assertTrue(b.id + ": blank details.where", b.details.where != null && !b.details.where.trim().isEmpty());
+			assertTrue(b.id + ": blank details.how", b.details.how != null && !b.details.how.trim().isEmpty());
+		}
+	}
+
+	@Test
+	public void loaderRejectsMissingOrEmptyDetailFields()
+	{
+		Gson gson = new Gson();
+		String[] badPayloads = {
+			"{\"schema\":1,\"boosts\":[]}",
+			"{\"schema\":2,\"boosts\":[{\"id\":\"x\",\"name\":\"X\",\"kind\":\"item\",\"items\":[\"X\"],\"boosts\":[{\"skill\":\"CRAFTING\",\"base\":1,\"pct\":0}]}]}",
+			"{\"schema\":2,\"boosts\":[{\"id\":\"x\",\"name\":\"X\",\"kind\":\"item\",\"items\":[\"X\"],\"boosts\":[{\"skill\":\"CRAFTING\",\"base\":1,\"pct\":0}],\"details\":{\"requires\":\"a\",\"where\":\"b\",\"how\":\"c\",\"verified\":true}}]}",
+			"{\"schema\":2,\"boosts\":[{\"id\":\"x\",\"name\":\"X\",\"kind\":\"item\",\"items\":[\"X\"],\"boosts\":[{\"skill\":\"CRAFTING\",\"base\":1,\"pct\":0}],\"details\":{\"make\":\"\",\"requires\":\"a\",\"where\":\"b\",\"how\":\"c\",\"verified\":true}}]}",
+			"{\"schema\":2,\"boosts\":[{\"id\":\"x\",\"name\":\"X\",\"kind\":\"item\",\"items\":[\"X\"],\"boosts\":[{\"skill\":\"CRAFTING\",\"base\":1,\"pct\":0}],\"details\":{\"make\":\"a\",\"requires\":\"   \",\"where\":\"b\",\"how\":\"c\",\"verified\":true}}]}",
+			"{\"schema\":2,\"boosts\":[{\"id\":\"x\",\"name\":\"X\",\"kind\":\"item\",\"items\":[\"X\"],\"boosts\":[{\"skill\":\"CRAFTING\",\"base\":1,\"pct\":0}],\"details\":{\"make\":\"a\",\"requires\":\"b\",\"how\":\"c\",\"verified\":true}}]}",
+			"{\"schema\":2,\"boosts\":[{\"id\":\"x\",\"name\":\"X\",\"kind\":\"item\",\"items\":[\"X\"],\"boosts\":[{\"skill\":\"CRAFTING\",\"base\":1,\"pct\":0}],\"details\":{\"make\":\"a\",\"requires\":\"b\",\"where\":\"c\",\"how\":\"\",\"verified\":true}}]}"
+		};
+		for (int i = 0; i < badPayloads.length; i++)
+		{
+			boolean rejected = false;
+			try
+			{
+				BoostDataLoader.parse(gson, new StringReader(badPayloads[i]));
+			}
+			catch (IOException expected)
+			{
+				rejected = true;
+			}
+			assertTrue("payload #" + i + " should have been rejected by BoostDataLoader", rejected);
 		}
 	}
 
@@ -58,9 +104,10 @@ public class BoostDataTest
 			{
 				assertSkill(e.skill, b.id);
 				assertTrue(b.id + ": skill listed twice " + e.skill, skills.add(e.skill));
-				assertTrue(b.id + ": base", e.base > 0 || e.pct > 0);
+				boolean hasFormula = e.formula != null && !e.formula.isEmpty();
+				assertTrue(b.id + ": base", hasFormula || e.base > 0 || e.pct > 0);
 				assertTrue(b.id + ": pct", e.pct >= 0 && e.pct <= 100);
-				assertTrue(b.id + ": base too big", e.base <= 20);
+				assertTrue(b.id + ": base too big", e.base <= 40);
 			}
 			for (BoostData.Effect d : b.drawbacks)
 			{
@@ -239,14 +286,40 @@ public class BoostDataTest
 	}
 
 	@Test
-	public void coversTheMainBoostedSkills()
+	public void coversEveryWikiSkillAndCoverageDoc() throws IOException
 	{
 		Set<String> covered = new HashSet<>(SkillBoostsPlugin.skillsWithBoosts(data));
-		for (String skill : new String[]{"ATTACK", "STRENGTH", "DEFENCE", "RANGED", "MAGIC", "PRAYER", "HITPOINTS",
-			"MINING", "WOODCUTTING", "FISHING", "HERBLORE", "COOKING", "SMITHING", "FARMING", "AGILITY", "THIEVING"})
+		Path coveragePath = Paths.get("docs", "boost-coverage.md");
+		assertTrue("docs/boost-coverage.md must exist", Files.exists(coveragePath));
+		String coverageDoc = new String(Files.readAllBytes(coveragePath), StandardCharsets.UTF_8);
+
+		for (Skill skill : Skill.values())
 		{
-			assertTrue(skill + " has no boosts", covered.contains(skill));
+			assertTrue(skill.name() + " has no boosts in boosts.json", covered.contains(skill.name()));
+			String title = BoostEvaluator.title(skill.name());
+			assertTrue("docs/boost-coverage.md missing row for " + title,
+				coverageDoc.contains("| " + title + " |"));
 		}
+	}
+
+	@Test
+	public void craftingIncludesEveryBoostFromWikiSubpage()
+	{
+		BoostEvaluator evaluator = new BoostEvaluator(data);
+		List<BoostRow> rows = evaluator.evaluate(TestData.player(60, Set.of()), Holdings.EMPTY, true);
+		Set<String> craftingIds = new HashSet<>();
+		for (BoostRow r : rows)
+		{
+			if ("CRAFTING".equals(r.skill))
+			{
+				craftingIds.add(r.boost.id);
+			}
+		}
+		assertTrue("Crafting must list at least 3 boosts, got: " + craftingIds, craftingIds.size() >= 3);
+		assertTrue("Crafting missing crafting-cape: " + craftingIds, craftingIds.contains("crafting-cape"));
+		assertTrue("Crafting missing poison-chalice: " + craftingIds, craftingIds.contains("poison-chalice"));
+		assertTrue("Crafting missing mushroom-pie: " + craftingIds, craftingIds.contains("mushroom-pie"));
+		assertTrue("Crafting missing spicy-stew-orange: " + craftingIds, craftingIds.contains("spicy-stew-orange"));
 	}
 
 	@Test
