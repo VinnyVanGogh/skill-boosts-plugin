@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * The bundled boost data file ({@code boosts.json}), as Gson reads it. Plain
@@ -93,6 +94,30 @@ final class BoostData
 		String url;
 		/** False when the entry was not read from the cited page. */
 		boolean verified;
+
+		@Override
+		public boolean equals(Object o)
+		{
+			if (this == o)
+			{
+				return true;
+			}
+			if (!(o instanceof Obtain))
+			{
+				return false;
+			}
+			Obtain other = (Obtain) o;
+			return verified == other.verified
+				&& Objects.equals(type, other.type)
+				&& Objects.equals(where, other.where)
+				&& Objects.equals(url, other.url);
+		}
+
+		@Override
+		public int hashCode()
+		{
+			return Objects.hash(type, where, url, verified);
+		}
 	}
 
 	/**
