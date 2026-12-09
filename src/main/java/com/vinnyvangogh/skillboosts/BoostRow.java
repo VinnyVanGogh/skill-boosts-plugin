@@ -1,6 +1,7 @@
 package com.vinnyvangogh.skillboosts;
 
 import java.util.List;
+import java.util.Objects;
 
 /** One boost's effect on one skill for this account. Immutable. */
 final class BoostRow
@@ -31,6 +32,7 @@ final class BoostRow
 	final boolean random;
 	/** True for invisible boosts. */
 	final boolean invisible;
+	private int cachedHash;
 
 	BoostRow(BoostData.Boost boost, String skill, Status status, int levelNow, int amount, int held, int makeable,
 		List<String> unmet, List<String> missingIngredients, List<String> drawbacks, List<String> unlocks,
@@ -52,5 +54,73 @@ final class BoostRow
 		this.unlocks = unlocks;
 		this.random = random;
 		this.invisible = invisible;
+	}
+
+	/** Stable cache key for one (boost, skill) row across refreshes. */
+	String key()
+	{
+		return boost.id + '\0' + skill;
+	}
+
+	@Override
+	public boolean equals(Object o)
+	{
+		if (this == o)
+		{
+			return true;
+		}
+		if (!(o instanceof BoostRow))
+		{
+			return false;
+		}
+		BoostRow other = (BoostRow) o;
+		return levelNow == other.levelNow
+			&& amount == other.amount
+			&& levelAfter == other.levelAfter
+			&& held == other.held
+			&& makeable == other.makeable
+			&& obtainable == other.obtainable
+			&& random == other.random
+			&& invisible == other.invisible
+			&& status == other.status
+			&& sameBoost(boost, other.boost)
+			&& Objects.equals(skill, other.skill)
+			&& Objects.equals(unmet, other.unmet)
+			&& Objects.equals(missingIngredients, other.missingIngredients)
+			&& Objects.equals(drawbacks, other.drawbacks)
+			&& Objects.equals(unlocks, other.unlocks)
+			&& Objects.equals(sources, other.sources);
+	}
+
+	private static boolean sameBoost(BoostData.Boost a, BoostData.Boost b)
+	{
+		if (a == b)
+		{
+			return true;
+		}
+		if (a == null || b == null)
+		{
+			return false;
+		}
+		return Objects.equals(a.id, b.id)
+			&& Objects.equals(a.name, b.name)
+			&& Objects.equals(a.kind, b.kind)
+			&& Objects.equals(a.where, b.where)
+			&& Objects.equals(a.note, b.note);
+	}
+
+	@Override
+	public int hashCode()
+	{
+		int h = cachedHash;
+		if (h == 0)
+		{
+			h = Objects.hash(
+				boost == null ? null : boost.id,
+				skill, status, levelNow, amount, levelAfter, held, makeable,
+				obtainable, random, invisible, unmet, missingIngredients, drawbacks, unlocks, sources);
+			cachedHash = h;
+		}
+		return h;
 	}
 }

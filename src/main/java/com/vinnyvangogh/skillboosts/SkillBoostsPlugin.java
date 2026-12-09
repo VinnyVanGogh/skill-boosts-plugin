@@ -7,6 +7,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -14,6 +15,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.IntFunction;
 import javax.inject.Inject;
 import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
@@ -99,12 +102,24 @@ public class SkillBoostsPlugin extends Plugin
 	private NavigationButton navButton;
 
 	/** Item name to quantity for the bank as last seen, filtered to names the data file cares about. */
-	private Map<String, Integer> bank = new HashMap<>();
+	private Map<String, Integer> bank = Collections.emptyMap();
+	private Map<String, Integer> inv = Collections.emptyMap();
+	private Map<String, Integer> worn = Collections.emptyMap();
 	private boolean bankLoaded;
+	private boolean invLoaded;
+	private boolean wornLoaded;
+	private final EnumMap<Skill, Integer> lastRealLevels = new EnumMap<>(Skill.class);
+	private final EnumMap<Skill, Integer> lastBoostedLevels = new EnumMap<>(Skill.class);
+	/** Canonical item id to raw name when relevant to boost evaluation, or "" when irrelevant. */
+	private final Map<Integer, String> relevantItemNameCache = new HashMap<>();
 	private boolean dirty;
 	private final Map<String, Integer> iconIds = new HashMap<>();
+	private Map<String, Integer> iconSnapshot = Collections.emptyMap();
 	private volatile List<BoostRow> rows = Collections.emptyList();
 	private String lastAvailable = "";
+	private IntFunction<String> itemNameResolver;
+	private Consumer<Runnable> uiDispatcher = SwingUtilities::invokeLater;
+	private int rebuildCount;
 
 	@Provides
 	SkillBoostsConfig provideConfig(ConfigManager configManager)
@@ -150,11 +165,44 @@ public class SkillBoostsPlugin extends Plugin
 		panel = null;
 		data = null;
 		evaluator = null;
-		bank = new HashMap<>();
+		bank = Collections.emptyMap();
+		inv = Collections.emptyMap();
+		worn = Collections.emptyMap();
 		bankLoaded = false;
+		invLoaded = false;
+		wornLoaded = false;
+		lastRealLevels.clear();
+		lastBoostedLevels.clear();
+		relevantItemNameCache.clear();
+		dirty = false;
 		rows = Collections.emptyList();
 		lastAvailable = "";
 		iconIds.clear();
+		iconSnapshot = Collections.emptyMap();
+	}
+
+	/** Package-private wiring for headless unit tests without a Guice injector. */
+	void initForTest(Client client, EventBus eventBus, Gson gson, SkillBoostsConfig config,
+		BoostData data, SkillBoostsPanel panel, IntFunction<String> itemNameResolver,
+		Consumer<Runnable> uiDispatcher)
+	{
+		this.client = client;
+		this.eventBus = eventBus;
+		this.gson = gson;
+		this.config = config;
+		this.data = data;
+		this.evaluator = new BoostEvaluator(data);
+		this.relevantNames = relevantNames(data);
+		this.questNames = questNames(data);
+		this.panel = panel;
+		this.itemNameResolver = itemNameResolver;
+		this.uiDispatcher = uiDispatcher;
+		this.dirty = true;
+	}
+
+	int getRebuildCount()
+	{
+		return rebuildCount;
 	}
 
 	@Subscribe
@@ -167,15 +215,26 @@ public class SkillBoostsPlugin extends Plugin
 		if (event.getGameState() == GameState.LOGGED_IN)
 		{
 			bankLoaded = false;
+			invLoaded = false;
+			wornLoaded = false;
+			lastRealLevels.clear();
+			lastBoostedLevels.clear();
 			dirty = true;
 		}
 		else if (event.getGameState() == GameState.LOGIN_SCREEN)
 		{
-			bank = new HashMap<>();
+			bank = Collections.emptyMap();
+			inv = Collections.emptyMap();
+			worn = Collections.emptyMap();
 			bankLoaded = false;
+			invLoaded = false;
+			wornLoaded = false;
+			lastRealLevels.clear();
+			lastBoostedLevels.clear();
+			dirty = false;
 			rows = Collections.emptyList();
 			lastAvailable = "";
-			SwingUtilities.invokeLater(() ->
+			uiDispatcher.accept(() ->
 			{
 				if (panel != null)
 				{
@@ -189,6 +248,10 @@ public class SkillBoostsPlugin extends Plugin
 	public void onRuneScapeProfileChanged(RuneScapeProfileChanged event)
 	{
 		bankLoaded = false;
+		invLoaded = false;
+		wornLoaded = false;
+		lastRealLevels.clear();
+		lastBoostedLevels.clear();
 		dirty = true;
 	}
 
@@ -202,27 +265,66 @@ public class SkillBoostsPlugin extends Plugin
 		int id = event.getContainerId();
 		if (id == InventoryID.BANK)
 		{
-			bank = names(event.getItemContainer());
+			Map<String, Integer> next = names(event.getItemContainer());
+			boolean changed = !bankLoaded || !next.equals(bank);
+			bank = next;
 			bankLoaded = true;
-			saveBank();
-			dirty = true;
+			if (changed)
+			{
+				saveBank();
+				dirty = true;
+			}
 		}
-		else if (id == InventoryID.INV || id == InventoryID.WORN)
+		else if (id == InventoryID.INV)
 		{
-			dirty = true;
+			Map<String, Integer> next = names(event.getItemContainer());
+			if (!invLoaded || !next.equals(inv))
+			{
+				inv = next;
+				invLoaded = true;
+				dirty = true;
+			}
+		}
+		else if (id == InventoryID.WORN)
+		{
+			Map<String, Integer> next = names(event.getItemContainer());
+			if (!wornLoaded || !next.equals(worn))
+			{
+				worn = next;
+				wornLoaded = true;
+				dirty = true;
+			}
 		}
 	}
 
 	@Subscribe
 	public void onStatChanged(StatChanged event)
 	{
-		dirty = true;
+		if (evaluator == null)
+		{
+			return;
+		}
+		Skill skill = event.getSkill();
+		if (skill == null || skill == Skill.OVERALL)
+		{
+			return;
+		}
+		int real = event.getLevel();
+		int boosted = event.getBoostedLevel();
+		Integer prevReal = lastRealLevels.get(skill);
+		Integer prevBoosted = lastBoostedLevels.get(skill);
+		if (prevReal == null || prevReal != real || prevBoosted == null || prevBoosted != boosted)
+		{
+			lastRealLevels.put(skill, real);
+			lastBoostedLevels.put(skill, boosted);
+			dirty = true;
+		}
 	}
 
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
-		if (SkillBoostsConfig.GROUP.equals(event.getGroup()))
+		if (SkillBoostsConfig.GROUP.equals(event.getGroup()) && !BANK_KEY.equals(event.getKey()))
 		{
 			dirty = true;
 		}
@@ -280,6 +382,7 @@ public class SkillBoostsPlugin extends Plugin
 	private void rebuild()
 	{
 		dirty = false;
+		rebuildCount++;
 		if (!bankLoaded)
 		{
 			loadBank();
@@ -289,7 +392,10 @@ public class SkillBoostsPlugin extends Plugin
 		{
 			if (skill != Skill.OVERALL)
 			{
-				levels.put(skill.name(), client.getRealSkillLevel(skill));
+				int real = client.getRealSkillLevel(skill);
+				levels.put(skill.name(), real);
+				lastRealLevels.put(skill, real);
+				lastBoostedLevels.put(skill, client.getBoostedSkillLevel(skill));
 			}
 		}
 		Set<String> finished = new HashSet<>();
@@ -300,17 +406,18 @@ public class SkillBoostsPlugin extends Plugin
 				finished.add(name);
 			}
 		}
-		Holdings held = Holdings.of(List.of(
-			bank,
-			names(client.getItemContainer(InventoryID.INV)),
-			names(client.getItemContainer(InventoryID.WORN))));
+		inv = names(client.getItemContainer(InventoryID.INV));
+		invLoaded = true;
+		worn = names(client.getItemContainer(InventoryID.WORN));
+		wornLoaded = true;
+		Holdings held = Holdings.of(List.of(bank, inv, worn));
 
 		rows = evaluator.evaluate(new PlayerState(levels, finished), held, config.showMinigameBoosts());
 		resolveIcons();
 
 		List<BoostRow> snapshot = rows;
-		Map<String, Integer> icons = new HashMap<>(iconIds);
-		SwingUtilities.invokeLater(() ->
+		Map<String, Integer> icons = iconSnapshot;
+		uiDispatcher.accept(() ->
 		{
 			if (panel != null)
 			{
@@ -338,6 +445,11 @@ public class SkillBoostsPlugin extends Plugin
 	/** One item-name search per boost, ever; -1 remembers "no icon found". */
 	private void resolveIcons()
 	{
+		if (itemManager == null)
+		{
+			return;
+		}
+		boolean added = false;
 		for (BoostData.Boost boost : data.boosts)
 		{
 			if (iconIds.containsKey(boost.id))
@@ -362,39 +474,84 @@ public class SkillBoostsPlugin extends Plugin
 				}
 			}
 			iconIds.put(boost.id, found);
+			added = true;
+		}
+		if (added)
+		{
+			iconSnapshot = Collections.unmodifiableMap(new HashMap<>(iconIds));
 		}
 	}
 
 	/** Item name to quantity, keeping only names the data file mentions. Null container is empty. */
 	private Map<String, Integer> names(ItemContainer container)
 	{
-		Map<String, Integer> out = new HashMap<>();
 		if (container == null)
 		{
-			return out;
+			return Collections.emptyMap();
 		}
-		for (Item item : container.getItems())
+		Item[] items = container.getItems();
+		if (items == null || items.length == 0)
+		{
+			return Collections.emptyMap();
+		}
+		Map<String, Integer> out = null;
+		for (Item item : items)
 		{
 			if (item.getId() <= 0 || item.getQuantity() <= 0)
 			{
 				continue;
 			}
-			String name = itemManager.getItemComposition(itemManager.canonicalize(item.getId())).getName();
-			if (relevantNames.contains(Names.normalize(name)))
+			String name = relevantItemName(item.getId());
+			if (!name.isEmpty())
 			{
+				if (out == null)
+				{
+					out = new HashMap<>();
+				}
 				out.merge(name, item.getQuantity(), Integer::sum);
 			}
 		}
-		return out;
+		return out == null ? Collections.emptyMap() : out;
+	}
+
+	private String relevantItemName(int rawId)
+	{
+		int id = itemNameResolver != null ? rawId : (itemManager != null ? itemManager.canonicalize(rawId) : rawId);
+		String cached = relevantItemNameCache.get(id);
+		if (cached != null)
+		{
+			return cached;
+		}
+		String name;
+		if (itemNameResolver != null)
+		{
+			name = itemNameResolver.apply(id);
+		}
+		else if (itemManager != null)
+		{
+			name = itemManager.getItemComposition(id).getName();
+		}
+		else
+		{
+			return "";
+		}
+		String stored = (name != null && relevantNames.contains(Names.normalize(name))) ? name : "";
+		relevantItemNameCache.put(id, stored);
+		return stored;
 	}
 
 	private void loadBank()
 	{
 		bankLoaded = true;
+		if (configManager == null)
+		{
+			bank = Collections.emptyMap();
+			return;
+		}
 		String json = configManager.getRSProfileConfiguration(SkillBoostsConfig.GROUP, BANK_KEY);
 		if (json == null || json.isEmpty())
 		{
-			bank = new HashMap<>();
+			bank = Collections.emptyMap();
 			return;
 		}
 		try
@@ -402,18 +559,21 @@ public class SkillBoostsPlugin extends Plugin
 			Map<String, Integer> loaded = gson.fromJson(json, new TypeToken<LinkedHashMap<String, Integer>>()
 			{
 			}.getType());
-			bank = loaded == null ? new HashMap<>() : loaded;
+			bank = loaded == null ? Collections.emptyMap() : loaded;
 		}
 		catch (RuntimeException e)
 		{
 			log.debug("Skill Boosts: ignoring unreadable saved bank", e);
-			bank = new HashMap<>();
+			bank = Collections.emptyMap();
 		}
 	}
 
 	private void saveBank()
 	{
-		configManager.setRSProfileConfiguration(SkillBoostsConfig.GROUP, BANK_KEY, gson.toJson(bank));
+		if (configManager != null)
+		{
+			configManager.setRSProfileConfiguration(SkillBoostsConfig.GROUP, BANK_KEY, gson.toJson(bank));
+		}
 	}
 
 	/** Normalized names of every item the data file can match or use as an ingredient. */
