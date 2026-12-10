@@ -144,14 +144,19 @@ public class SkillBoostsPlugin extends Plugin
 		questNames = questNames(data);
 
 		panel = new SkillBoostsPanel(itemManager, skillsWithBoosts(data));
+		addNavButton();
+		dirty = true;
+	}
+
+	private void addNavButton()
+	{
 		navButton = NavigationButton.builder()
 			.tooltip("Skill Boosts")
 			.icon(navIcon())
-			.priority(7)
+			.priority(config.sidebarPosition())
 			.panel(panel)
 			.build();
 		clientToolbar.addNavigation(navButton);
-		dirty = true;
 	}
 
 	@Override
@@ -324,6 +329,16 @@ public class SkillBoostsPlugin extends Plugin
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
+		if (SkillBoostsConfig.GROUP.equals(event.getGroup()) && "sidebarPosition".equals(event.getKey()))
+		{
+			// Priority is fixed once a button is built, so swap it for a new one.
+			if (navButton != null && panel != null)
+			{
+				clientToolbar.removeNavigation(navButton);
+				addNavButton();
+			}
+			return;
+		}
 		if (SkillBoostsConfig.GROUP.equals(event.getGroup()) && !BANK_KEY.equals(event.getKey()))
 		{
 			dirty = true;

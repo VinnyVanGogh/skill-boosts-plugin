@@ -3,6 +3,7 @@ package com.vinnyvangogh.skillboosts;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.Range;
 
 /**
  * Settings for Skill Boosts.
@@ -38,5 +39,18 @@ public interface SkillBoostsConfig extends Config
 	default boolean shareWithPlugins()
 	{
 		return true;
+	}
+
+	/** Frozen keyName. Default 7 keeps the button where earlier versions put it. */
+	@ConfigItem(
+		keyName = "sidebarPosition",
+		name = "Sidebar position",
+		description = "Where the Skill Boosts button sits in the sidebar. Lower numbers sit nearer the top; other plugins use values from about 0 to 20",
+		position = 2
+	)
+	@Range(min = 0, max = 100)
+	default int sidebarPosition()
+	{
+		return 7;
 	}
 }
