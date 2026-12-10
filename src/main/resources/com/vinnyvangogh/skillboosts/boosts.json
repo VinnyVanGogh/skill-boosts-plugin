@@ -638,32 +638,8 @@
     ]
   },
   "unlocks": {
-    "ATTACK": [
-      {"level": 40, "text": "Rune weapons"},
-      {"level": 60, "text": "Dragon weapons, dragon pickaxe/axe/harpoon"},
-      {"level": 65, "text": "3rd age tools"},
-      {"level": 70, "text": "Abyssal whip, crystal tools"},
-      {"level": 75, "text": "Godswords, Ghrazi rapier"}
-    ],
-    "STRENGTH": [
-      {"level": 99, "text": "Strength cape"}
-    ],
-    "DEFENCE": [
-      {"level": 40, "text": "Rune armour"},
-      {"level": 60, "text": "Dragon armour"},
-      {"level": 65, "text": "Barrows armour, Bandos armour"},
-      {"level": 75, "text": "Torva armour, Justiciar armour"}
-    ],
-    "RANGED": [
-      {"level": 61, "text": "Rune crossbow"},
-      {"level": 70, "text": "Armadyl crossbow, Karil's"},
-      {"level": 75, "text": "Toxic blowpipe"},
-      {"level": 80, "text": "Dragon hunter crossbow, Ava's assembler"},
-      {"level": 85, "text": "Twisted bow"}
-    ],
     "MAGIC": [
       {"level": 50, "text": "Ancient Magicks (with Desert Treasure I)"},
-      {"level": 75, "text": "Trident of the seas, Tumeken's shadow"},
       {"level": 82, "text": "Ice Blitz"},
       {"level": 92, "text": "Blood Barrage"},
       {"level": 94, "text": "Ice Barrage"}
@@ -677,7 +653,6 @@
       {"level": 30, "text": "Coal"},
       {"level": 40, "text": "Gold ore"},
       {"level": 55, "text": "Mithril ore"},
-      {"level": 61, "text": "Dragon pickaxe"},
       {"level": 70, "text": "Adamantite ore"},
       {"level": 85, "text": "Runite ore"},
       {"level": 92, "text": "Amethyst"}
@@ -686,7 +661,6 @@
       {"level": 30, "text": "Willow trees"},
       {"level": 45, "text": "Maple trees"},
       {"level": 60, "text": "Yew trees"},
-      {"level": 61, "text": "Dragon axe"},
       {"level": 75, "text": "Magic trees"}
     ],
     "FISHING": [
@@ -715,20 +689,20 @@
       {"level": 90, "text": "Super combat potion"}
     ],
     "SMITHING": [
-      {"level": 50, "text": "Mithril bars and gear"},
-      {"level": 70, "text": "Adamant bars and gear"},
-      {"level": 85, "text": "Rune bars and gear"}
+      {"level": 50, "text": "Mithril bars"},
+      {"level": 70, "text": "Adamant bars"},
+      {"level": 85, "text": "Rune bars"}
     ],
     "CRAFTING": [
-      {"level": 57, "text": "Green dragonhide body"},
-      {"level": 66, "text": "Blue dragonhide body"},
-      {"level": 73, "text": "Red dragonhide body"},
-      {"level": 79, "text": "Black dragonhide body"}
+      {"level": 57, "text": "Green dragon leather crafting"},
+      {"level": 66, "text": "Blue dragon leather crafting"},
+      {"level": 73, "text": "Red dragon leather crafting"},
+      {"level": 79, "text": "Black dragon leather crafting"}
     ],
     "FLETCHING": [
-      {"level": 50, "text": "Maple shortbow"},
-      {"level": 65, "text": "Yew shortbow"},
-      {"level": 80, "text": "Magic shortbow"}
+      {"level": 50, "text": "Maple shortbow fletching"},
+      {"level": 65, "text": "Yew shortbow fletching"},
+      {"level": 80, "text": "Magic shortbow fletching"}
     ],
     "FIREMAKING": [
       {"level": 50, "text": "Maple logs"},
