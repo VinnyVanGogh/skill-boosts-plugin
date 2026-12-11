@@ -125,14 +125,14 @@ public class BoostEvaluatorTest
 	@Test
 	public void unlocksBetweenCurrentAndBoostedLevel()
 	{
-		// Mining 58 + 3 = 61 reaches the dragon pickaxe unlock at 61 and nothing below 59.
+		// Mining 58 + 3 = 61 reaches no ore unlock (gear like the dragon pickaxe is never listed).
 		PlayerState p = TestData.player(58, Set.of());
 		BoostRow r = row(evaluator.evaluate(p, TestData.held("Dragon pickaxe", 1), false), "dragon-pickaxe", "MINING");
 		assertEquals(61, r.levelAfter);
-		assertEquals(List.of("61: Dragon pickaxe"), r.unlocks);
+		assertTrue(r.unlocks.isEmpty());
 		// The current level's own unlocks are not repeated.
-		assertTrue(evaluator.unlocksBetween("MINING", 61, 62).isEmpty());
-		assertEquals(List.of("55: Mithril ore", "61: Dragon pickaxe"), evaluator.unlocksBetween("MINING", 54, 61));
+		assertTrue(evaluator.unlocksBetween("MINING", 70, 71).isEmpty());
+		assertEquals(List.of("55: Mithril ore", "70: Adamantite ore"), evaluator.unlocksBetween("MINING", 54, 70));
 	}
 
 	@Test

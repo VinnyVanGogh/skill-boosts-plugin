@@ -61,9 +61,9 @@ final class SkillBoostsPanel extends PluginPanel
 	static final int CONTENT_WIDTH = 205;
 
 	private static final int MAX_ROW_CACHE = 512;
-	private static final String[] MIN_BOOST_CHOICES = {
-		ANY_BOOST, "+1", "+2", "+3", "+4", "+5", "+6", "+8", "+10", "+12", "+15", "+20"
-	};
+	private boolean syncingChoices;
+	private List<String> lastSizeChoices;
+	private String lastSizeSkill;
 	private static final Pattern QUERY_BOOST = Pattern.compile("(?:^|\\s)\\+(\\d+)(?=\\s|$)");
 
 	private final ItemManager itemManager;
@@ -72,7 +72,7 @@ final class SkillBoostsPanel extends PluginPanel
 	private final BooleanSupplier showingCheck;
 	private final JComboBox<String> skillBox = new JComboBox<>();
 	private final JComboBox<StatusFilter> statusBox = new JComboBox<>(StatusFilter.values());
-	private final JComboBox<String> minBoostBox = new JComboBox<>(MIN_BOOST_CHOICES);
+	private final JComboBox<String> minBoostBox = new JComboBox<>(new String[] {ANY_BOOST});
 	private final JTextField search = new JTextField();
 	private final JPanel list = new JPanel();
 	private final WrappedLinesView note;
@@ -138,7 +138,7 @@ final class SkillBoostsPanel extends PluginPanel
 		skillBox.setToolTipText("Show one skill's boosts");
 		statusBox.setToolTipText("Have: in bank, inventory or worn. Can make: you hold every ingredient and level. Can obtain: a shop, drop, spawn or random event gives it. Missing: neither held nor makeable.");
 		minBoostBox.setEditable(true);
-		minBoostBox.setToolTipText("Minimum boost needed (pick or type e.g. +3)");
+		minBoostBox.setToolTipText("Boost needed: +N shows boosts that give N or more at your current level (pick or type e.g. +3)");
 		search.setToolTipText("Search boost, item, skill, or +N (e.g. +3)");
 
 		JPanel filters = new JPanel(new GridLayout(0, 1, 0, 4));
@@ -243,8 +243,66 @@ final class SkillBoostsPanel extends PluginPanel
 		return showingCheck != null ? showingCheck.getAsBoolean() : isShowing();
 	}
 
+	/**
+	 * The "+N" choices for a skill: "Any boost" plus every distinct boost size some row of that skill really gives
+	 * at the player's current level, smallest first. Pure, so it is tested without Swing.
+	 */
+	static List<String> sizeChoices(List<BoostRow> rows, String skillChoice)
+	{
+		java.util.TreeSet<Integer> sizes = new java.util.TreeSet<>();
+		for (BoostRow r : rows)
+		{
+			if ((ALL_SKILLS.equals(skillChoice) || r.skill.equalsIgnoreCase(skillChoice)) && r.amount > 0)
+			{
+				sizes.add(r.amount);
+			}
+		}
+		List<String> out = new ArrayList<>();
+		out.add(ANY_BOOST);
+		for (int size : sizes)
+		{
+			out.add("+" + size);
+		}
+		return out;
+	}
+
+	/** Rebuilds the size dropdown when the offered sizes change; a size the new skill lacks resets to Any boost. */
+	private void syncSizeChoices(String skill)
+	{
+		List<String> choices = sizeChoices(rows, skill);
+		if (choices.equals(lastSizeChoices))
+		{
+			return;
+		}
+		boolean skillChanged = !Objects.equals(skill, lastSizeSkill);
+		Object current = minBoostBox.getEditor().getItem();
+		String currentText = current == null ? "" : String.valueOf(current);
+		int wanted = parseMinBoost(currentText);
+		syncingChoices = true;
+		try
+		{
+			minBoostBox.removeAllItems();
+			for (String c : choices)
+			{
+				minBoostBox.addItem(c);
+			}
+			boolean offered = wanted == 0 || choices.contains("+" + wanted);
+			minBoostBox.setSelectedItem(offered || !skillChanged ? (currentText.isEmpty() ? ANY_BOOST : currentText) : ANY_BOOST);
+		}
+		finally
+		{
+			syncingChoices = false;
+		}
+		lastSizeChoices = choices;
+		lastSizeSkill = skill;
+	}
+
 	private void requestRefresh()
 	{
+		if (syncingChoices)
+		{
+			return;
+		}
 		pendingRefresh = true;
 		if (isPanelShowing())
 		{
@@ -511,6 +569,7 @@ final class SkillBoostsPanel extends PluginPanel
 	{
 		pendingRefresh = false;
 		String skill = (String) skillBox.getSelectedItem();
+		syncSizeChoices(skill);
 		StatusFilter status = (StatusFilter) statusBox.getSelectedItem();
 		String query = search.getText();
 		int effectiveMin = Math.max(selectedMinBoost(), queryMinBoost(query));
