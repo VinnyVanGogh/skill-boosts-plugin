@@ -69,6 +69,8 @@ import net.runelite.http.api.item.ItemPrice;
 public class SkillBoostsPlugin extends Plugin
 {
 	private static final String BANK_KEY = "bank";
+	/** Default sidebar slot only; the player's drag order in RuneLite overrides it. */
+	private static final int NAV_PRIORITY = 7;
 
 	@Inject
 	private Client client;
@@ -153,7 +155,7 @@ public class SkillBoostsPlugin extends Plugin
 		navButton = NavigationButton.builder()
 			.tooltip("Skill Boosts")
 			.icon(navIcon())
-			.priority(config.sidebarPosition())
+			.priority(NAV_PRIORITY)
 			.panel(panel)
 			.build();
 		clientToolbar.addNavigation(navButton);
@@ -329,16 +331,6 @@ public class SkillBoostsPlugin extends Plugin
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
-		if (SkillBoostsConfig.GROUP.equals(event.getGroup()) && "sidebarPosition".equals(event.getKey()))
-		{
-			// Priority is fixed once a button is built, so swap it for a new one.
-			if (navButton != null && panel != null)
-			{
-				clientToolbar.removeNavigation(navButton);
-				addNavButton();
-			}
-			return;
-		}
 		if (SkillBoostsConfig.GROUP.equals(event.getGroup()) && !BANK_KEY.equals(event.getKey()))
 		{
 			dirty = true;
